@@ -18,6 +18,8 @@ export default function ConfirmDialog({
   const confirmar = useRef(null);
   const previo = useRef(null);
 
+  const cancelarRef = useRef(onCancel);
+  cancelarRef.current = onCancel;
   useAtras(() => { if (!open) return false; onCancel?.(); return true; });
 
   useEffect(() => {
@@ -25,12 +27,12 @@ export default function ConfirmDialog({
     previo.current = document.activeElement;
     (destructive ? cancelar.current : confirmar.current)?.focus({ preventScroll: true });
     const onKey = (e) => {
-      if (e.key === "Escape") { e.stopPropagation(); onCancel?.(); }
+      if (e.key === "Escape") { e.stopPropagation(); cancelarRef.current?.(); }
       if (e.key === "Tab") atraparFoco(e, panel.current);
     };
     document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("keydown", onKey); previo.current?.focus?.({ preventScroll: true }); };
-  }, [open, destructive, onCancel]);
+  }, [open, destructive]);
 
   if (!open) return null;
   return createPortal(

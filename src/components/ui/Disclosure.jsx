@@ -1,0 +1,23 @@
+import { useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import styles from "./Disclosure.module.css";
+
+// Sección plegable ("Añadir detalles", "Más detalles"…). Botón con
+// aria-expanded; el contenido solo se pinta abierto (fuera del foco al cerrar).
+export default function Disclosure({ title, subtitle, icon, defaultOpen = false, children, className = "" }) {
+  const [abierto, setAbierto] = useState(defaultOpen);
+  const id = useId();
+  return (
+    <div className={[styles.wrap, abierto && styles.open, className].filter(Boolean).join(" ")}>
+      <button type="button" className={styles.head} aria-expanded={abierto} aria-controls={id} onClick={() => setAbierto((v) => !v)}>
+        {icon && <span className={styles.icon} aria-hidden="true">{icon}</span>}
+        <span className={styles.titles}>
+          <span className={styles.title}>{title}</span>
+          {subtitle && <span className={styles.subtitle}>{subtitle}</span>}
+        </span>
+        <ChevronDown className={styles.chevron} aria-hidden="true" />
+      </button>
+      {abierto && <div id={id} className={styles.body}>{children}</div>}
+    </div>
+  );
+}

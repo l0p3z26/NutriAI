@@ -4,7 +4,7 @@ import styles from "./BottomNav.module.css";
 // El elemento `primary` (Analizar) se destaca en el centro.
 export default function BottomNav({ items, active, onChange, label }) {
   return (
-    <nav className={styles.nav} aria-label={label}>
+    <nav className={`${styles.nav} nai-ocultar-teclado`} aria-label={label}>
       <ul className={styles.list}>
         {items.map((it) => {
           const actual = it.id === active;

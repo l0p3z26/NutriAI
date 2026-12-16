@@ -14,6 +14,8 @@ export default function BottomSheet({ open, onClose, title, children, footer, di
   const id = useId();
   const panel = useRef(null);
   const previo = useRef(null);
+  const cerrar = useRef(onClose);
+  cerrar.current = onClose;
 
   useAtras(() => {
     if (!open) return false;
@@ -24,12 +26,14 @@ export default function BottomSheet({ open, onClose, title, children, footer, di
   useEffect(() => {
     if (!open) return;
     previo.current = document.activeElement;
-    const enfocable = panel.current?.querySelector("[data-autofocus], input, textarea, select, button:not([data-close])");
+    // El foco va al panel (o a [data-autofocus]); no a un campo, para no abrir
+    // el teclado del móvil sin que el usuario lo pida.
+    const enfocable = panel.current?.querySelector("[data-autofocus]");
     (enfocable || panel.current)?.focus({ preventScroll: true });
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e) => {
-      if (e.key === "Escape" && dismissible) { e.stopPropagation(); onClose?.(); }
+      if (e.key === "Escape" && dismissible) { e.stopPropagation(); cerrar.current?.(); }
       if (e.key === "Tab") atraparFoco(e, panel.current);
     };
     document.addEventListener("keydown", onKey);
@@ -38,7 +42,7 @@ export default function BottomSheet({ open, onClose, title, children, footer, di
       document.body.style.overflow = overflow;
       previo.current?.focus?.({ preventScroll: true });
     };
-  }, [open, dismissible, onClose]);
+  }, [open, dismissible]);
 
   if (!open) return null;
   return createPortal(

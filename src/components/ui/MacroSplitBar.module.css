@@ -1,0 +1,11 @@
+.wrap { display: flex; flex-direction: column; gap: var(--space-4); }
+.bar { display: flex; gap: 2px; height: 12px; border-radius: var(--radius-full); overflow: hidden; background: var(--surface-3); }
+.bar > span { flex-basis: 0; min-width: 4px; }
+.p { background: var(--protein); }
+.c { background: var(--carbs); }
+.f { background: var(--fat); }
+.legend { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.item { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--space-2); }
+.dot { width: 10px; height: 10px; border-radius: var(--radius-full); grid-row: span 2; align-self: start; margin-top: 7px; }
+.grams { font-family: var(--font-display); font-size: var(--type-title-2-size); line-height: var(--type-title-2-line); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+.label { grid-column: 2; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-secondary); font-weight: var(--weight-medium); overflow-wrap: anywhere; }

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { CheckCircle2, AlertCircle, Info } from "lucide-react";
 import styles from "./Toast.module.css";
@@ -9,11 +9,13 @@ import styles from "./Toast.module.css";
 const ICONOS = { success: CheckCircle2, error: AlertCircle, info: Info };
 
 export default function Toast({ open, message, actionLabel, onAction, onClose, duration = 6000, tone = "info", withNav = true }) {
+  const cerrar = useRef(onClose);
+  cerrar.current = onClose;
   useEffect(() => {
     if (!open || !duration) return;
-    const id = setTimeout(() => onClose?.(), duration);
+    const id = setTimeout(() => cerrar.current?.(), duration);
     return () => clearTimeout(id);
-  }, [open, duration, onClose, message]);
+  }, [open, duration, message]);
 
   const Icono = ICONOS[tone] || Info;
   return createPortal(

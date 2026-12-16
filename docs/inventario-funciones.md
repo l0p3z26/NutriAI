@@ -457,3 +457,16 @@ Textos nuevos: `comun.deshacer`, `deshacer.comida`, `deshacer.dia`, `registro.im
 - **Escuchas sin uso**: el evento `nutriai:claves-agotadas` no lo escucha nadie.
 - **Accesibilidad**: `span role="button"` dentro de `button` en la lista del chat; los `<select>` y los interruptores no tienen etiqueta asociada; el texto de contacto es un `<p>` pulsable; varios botones de icono de 28-34 px.
 - **`index.html`**: la CSP solo permite fuentes de `fonts.gstatic.com` y `'self'`. Servir las fuentes desde la app cabe en `'self'`; no hace falta tocar el HTML.
+
+## Estado tras la fase 3 (navegación y flujo principal)
+
+Comprobado en navegador (360×800, IA simulada) con un recorrido automático: todo correcto.
+
+- **Navegación**: barra inferior Hoy · Historial · **Analizar** · Recetas · Entrenador (en escritorio ≥ 900 px, raíl lateral). Se quita el menú lateral; sus destinos siguen accesibles: Entrenador → pestaña; Comidas frecuentes → fila en Perfil y acceso en Hoy si alguna franja está sin configurar; Ajustes → fila en Perfil.
+- **Cabecera de Hoy**: campana (avisos del entrenador, con punto si hay nuevos) y avatar (Perfil, desde donde se llega a Ajustes).
+- **Atrás de Android**: pestañas → Hoy; Ajustes → Perfil; Comidas frecuentes → de donde se abrió (Hoy o Perfil); Aclaración (hoja) → Analizar; Resultado → Analizar. El resto igual.
+- **Hoy**: anillo con kcal restantes, tres barras de macros, comidas agrupadas por tipo; tocar una comida abre su detalle (saciedad y eliminar con Deshacer). "Reiniciar día" está en "Más opciones" y pide confirmación (con Deshacer). El aviso de estimaciones es un icono de información.
+- **Analizar**: "Hacer foto" es la acción principal; "Galería" y "Escribir" secundarias. Tipo de comida sin preseleccionar. Detalles y valores conocidos plegados en "Añadir detalles": los campos de valores están a la vista (antes había que pulsar "Sí"); cuentan igual que antes en cuanto tienen algo. Botón Analizar fijo abajo. Mientras analiza, foto a pantalla completa con mensajes de estado. Los errores dicen qué ha pasado (sin conexión, sin cuota, IA saturada…) y ofrecen "Reintentar" sin perder nada.
+- **Aclaración**: ahora es una hoja sobre Analizar, con las dudas de la IA, la respuesta y "Usar estimación actual" siempre visible.
+- **Resultado**: foto, nombre y confianza; calorías y reparto de macros; alimentos como filas que se editan en una hoja; aviso para recalcular tras cambiar algo; notas plegadas; "Guardar" fijo abajo. Al guardar, confirmación breve y vuelta a Hoy.
+- **Pendiente (fase 4)**: la pestaña Entrenador abre todavía la pantalla antigua (sin barra inferior) y el resto de pantallas conservan su diseño anterior.

@@ -1,16 +1,32 @@
+// ═══════════════════════════════════════════════════════
+// RESULTADO del análisis
+// ═══════════════════════════════════════════════════════
+// Misma lógica que antes (editar alimentos, recalcular con correcciones,
+// guardar sin perder lo editado). Cambia la jerarquía: foto, nombre y
+// confianza; calorías grandes y reparto de macros; alimentos como filas que se
+// editan en una hoja; notas plegadas; Guardar fijo abajo.
 import { useState } from "react";
-import {
-  ChevronLeft, Plus, Trash2, AlertCircle, CheckCircle, Target, Edit3, Zap,
-} from "lucide-react";
-import { T, fmt } from "../../theme.js";
-import { useT } from "../../lib/i18n.jsx";
+import { Plus, Pencil, Trash2, Sparkles, AlertCircle, Target, HeartPulse } from "lucide-react";
+import { useT, useIdioma } from "../../lib/i18n.jsx";
 import { analizarIA } from "../../lib/ai.js";
-import Boton from "../ui/Boton.jsx";
-import Tarjeta from "../ui/Tarjeta.jsx";
-import BadgeConfianza from "../ui/BadgeConfianza.jsx";
+import { describirError } from "../../lib/errores.js";
+import TopBar from "../ui/TopBar.jsx";
+import Card from "../ui/Card.jsx";
+import Button from "../ui/Button.jsx";
+import Banner from "../ui/Banner.jsx";
+import TextField from "../ui/TextField.jsx";
+import BottomSheet from "../ui/BottomSheet.jsx";
+import Disclosure from "../ui/Disclosure.jsx";
+import ConfidenceBadge from "../ui/ConfidenceBadge.jsx";
+import FoodImage from "../ui/FoodImage.jsx";
+import MacroSplitBar from "../ui/MacroSplitBar.jsx";
+import ActionBar, { espacioActionBar } from "../ui/ActionBar.jsx";
+import styles from "./PantallaResultado.module.css";
 
 export default function PantallaResultado({ analisis: a, datosImagen, onReanalizar, onGuardar, onNuevaComida, onVolver }) {
   const t = useT();
+  const { locale } = useIdioma();
+  const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
   const [alimentos, setAlimentos] = useState(a?.detectedFoods ?? []);
   const [editandoIdx, setEditandoIdx] = useState(null);
   const [editNombre, setEditNombre] = useState("");
@@ -50,6 +66,7 @@ export default function PantallaResultado({ analisis: a, datosImagen, onReanaliz
     setEditandoIdx(null);
   };
 
+  const puedeReanalizar = !!(datosImagen?.b64 || datosImagen?.notaOriginal);
   const reanalizar = async () => {
     // Con foto se reanaliza la imagen; en el análisis por texto, la descripción.
     if (!datosImagen?.b64 && !datosImagen?.notaOriginal) return;
@@ -72,7 +89,8 @@ export default function PantallaResultado({ analisis: a, datosImagen, onReanaliz
       res.detectedFoods = alimentos;
       onReanalizar(res);
     } catch (e) {
-      setErrorRe(e.message || t("resultado.err_re"));
+      const d = describirError(e);
+      setErrorRe({ titulo: d.titulo || t("resultado.err_re"), mensaje: d.titulo ? d.mensaje : (d.mensaje || null) });
     } finally {
       setReanalizando(false);
     }
@@ -80,201 +98,96 @@ export default function PantallaResultado({ analisis: a, datosImagen, onReanaliz
 
   if (!a) return null;
 
-  const inputStyle = {
-    width: "100%", padding: "8px 10px",
-    background: T.bg, border: `1px solid ${T.accentBdr}`,
-    borderRadius: 8, color: T.text, fontSize: 13,
-    outline: "none", fontFamily: "inherit",
-  };
+  const foto = datosImagen?.b64 ? `data:${datosImagen.mime || "image/jpeg"};base64,${datosImagen.b64}` : null;
+  const extras = [
+    a.fiberG != null && { l: t("resultado.fibra"), v: `${nf.format(a.fiberG)} g` },
+    a.sugarG != null && { l: t("resultado.azucar"), v: `${nf.format(a.sugarG)} g` },
+    a.sodiumMg != null && { l: t("resultado.sodio"), v: `${nf.format(a.sodiumMg)} mg` },
+  ].filter(Boolean);
+  const listaNotas = (arr) => <ul className={styles.notas}>{arr.map((n, i) => <li key={i}>{n}</li>)}</ul>;
 
   return (
-    <div style={{ minHeight: "100vh", background: T.bg, paddingBottom: 100, overflowY: "auto" }}>
-      <div style={{ padding: "20px 20px 16px", display: "flex", alignItems: "center", gap: 12, borderBottom: `1px solid ${T.border}` }}>
-        <button onClick={onVolver} aria-label={t("comun.volver")} style={{ background: T.s2, border: `1px solid ${T.border}`, borderRadius: 8, color: T.muted, cursor: "pointer", padding: "6px 10px" }}>
-          <ChevronLeft size={18} />
-        </button>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h2 style={{ fontFamily: "'Sora',sans-serif", fontSize: 20, fontWeight: 700, color: T.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {a.mealName}
-          </h2>
-          <div style={{ marginTop: 4 }}><BadgeConfianza nivel={a.confidence} /></div>
-        </div>
-      </div>
+    <div className={styles.pagina}>
+      <TopBar title={t("resultado.titulo")} onBack={onVolver} />
 
-      <div style={{ padding: "16px 14px 0" }}>
-        {a.summary && (
-          <p style={{ fontSize: 14, color: T.muted, lineHeight: 1.65, marginBottom: 14 }}>{a.summary}</p>
-        )}
-
-        <Tarjeta sx={{ marginBottom: 12, background: `linear-gradient(135deg, ${T.accentBg} 0%, ${T.surf} 100%)`, border: `1px solid ${T.accentBdr}` }}>
-          <div style={{ textAlign: "center", padding: "6px 0 14px" }}>
-            <div style={{ fontSize: 11, color: T.accent, fontWeight: 700, textTransform: "uppercase", letterSpacing: 1.5, marginBottom: 4 }}>{t("resultado.total_cal")}</div>
-            <div style={{ fontFamily: "'Sora',sans-serif", fontSize: 60, fontWeight: 800, color: T.accent, lineHeight: 1 }}>{fmt(a.caloriesKcal)}</div>
-            <div style={{ fontSize: 14, color: T.muted }}>kcal</div>
+      <div className={styles.contenido}>
+        <header className={styles.cabecera}>
+          {foto && <FoodImage src={foto} alt={a.mealName} ratio="16 / 9" />}
+          <div className={styles.nombreFila}>
+            <h2 className={styles.nombre}>{a.mealName}</h2>
+            <ConfidenceBadge level={a.confidence} />
           </div>
-          <div style={{ display: "flex", justifyContent: "space-around", paddingTop: 14, borderTop: `1px solid ${T.border}` }}>
-            {[
-              { l: t("macro.proteina"), v: a.proteinG,       c: T.prot },
-              { l: t("macro.carbos"),   v: a.carbohydratesG, c: T.carb },
-              { l: t("macro.grasa"),    v: a.fatG,            c: T.fat  },
-            ].map(m => (
-              <div key={m.l} style={{ textAlign: "center" }}>
-                <div style={{ fontFamily: "'Sora',sans-serif", fontSize: 24, fontWeight: 800, color: m.c, lineHeight: 1 }}>
-                  {fmt(m.v)}<span style={{ fontSize: 12, fontWeight: 400, color: T.muted }}>g</span>
-                </div>
-                <div style={{ fontSize: 11, color: T.muted, marginTop: 2 }}>{m.l}</div>
-              </div>
-            ))}
-          </div>
-        </Tarjeta>
+          {a.summary && <p className={styles.resumen}>{a.summary}</p>}
+        </header>
 
-        {Boolean(a.fiberG || a.sugarG || a.sodiumMg) && (
-          <Tarjeta sx={{ marginBottom: 12 }}>
-            <div style={{ fontSize: 12, color: T.muted, fontWeight: 700, textTransform: "uppercase", letterSpacing: .8, marginBottom: 10 }}>{t("resultado.info_extra")}</div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              {a.fiberG   != null && <div style={{ background: T.s3, borderRadius: 8, padding: "6px 12px", fontSize: 13 }}><span style={{ color: T.muted }}>{t("resultado.fibra")} </span><span style={{ color: T.text, fontWeight: 600 }}>{fmt(a.fiberG)}g</span></div>}
-              {a.sugarG   != null && <div style={{ background: T.s3, borderRadius: 8, padding: "6px 12px", fontSize: 13 }}><span style={{ color: T.muted }}>{t("resultado.azucar")} </span><span style={{ color: T.text, fontWeight: 600 }}>{fmt(a.sugarG)}g</span></div>}
-              {a.sodiumMg != null && <div style={{ background: T.s3, borderRadius: 8, padding: "6px 12px", fontSize: 13 }}><span style={{ color: T.muted }}>{t("resultado.sodio")} </span><span style={{ color: T.text, fontWeight: 600 }}>{fmt(a.sodiumMg)}mg</span></div>}
-            </div>
-          </Tarjeta>
-        )}
+        <Card padding="lg" className={styles.totales}>
+          <p className={styles.kcal}><span className={styles.kcalNum}>{nf.format(a.caloriesKcal)}</span> <span className={styles.kcalUd}>kcal</span></p>
+          <MacroSplitBar protein={a.proteinG} carbs={a.carbohydratesG} fat={a.fatG} />
+          {Boolean(a.fiberG || a.sugarG || a.sodiumMg) && (
+            <dl className={styles.extras} aria-label={t("resultado.info_extra")}>
+              {extras.map((x) => <div key={x.l} className={styles.extra}><dt>{x.l}</dt><dd>{x.v}</dd></div>)}
+            </dl>
+          )}
+        </Card>
 
-        {/* Alimentos detectados — editables */}
-        {alimentos.length > 0 && (
-          <Tarjeta sx={{ marginBottom: 12 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-              <div style={{ fontSize: 12, color: T.muted, fontWeight: 700, textTransform: "uppercase", letterSpacing: .8 }}>
-                {t("resultado.detectados")}
-              </div>
-              <div style={{ fontSize: 11, color: T.dim }}>{t("resultado.pulsa_edit")}</div>
-            </div>
-
-            {alimentos.map((f, i) => (
-              <div key={i} style={{
-                borderBottom: i < alimentos.length - 1 ? `1px solid ${T.border}` : "none",
-              }}>
-                {editandoIdx === i ? (
-                  <div style={{ padding: "10px 0 12px" }}>
-                    <div style={{ fontSize: 11, color: T.accent, fontWeight: 600, marginBottom: 4 }}>{t("resultado.edit_nombre")}</div>
-                    <input
-                      value={editNombre}
-                      onChange={e => setEditNombre(e.target.value)}
-                      placeholder={f.name}
-                      style={{ ...inputStyle, marginBottom: 8 }}
-                      onFocus={e => { e.target.style.borderColor = T.accent; }}
-                      onBlur={e => { e.target.style.borderColor = T.accentBdr; }}
-                    />
-                    <div style={{ fontSize: 11, color: T.accent, fontWeight: 600, marginBottom: 4 }}>{t("resultado.edit_cant")}</div>
-                    <input
-                      value={editCantidad}
-                      onChange={e => setEditCantidad(e.target.value)}
-                      placeholder={f.estimated_amount || t("resultado.cant_ph")}
-                      style={{ ...inputStyle, marginBottom: 10 }}
-                      onFocus={e => { e.target.style.borderColor = T.accent; }}
-                      onBlur={e => { e.target.style.borderColor = T.accentBdr; }}
-                    />
-                    <div style={{ display: "flex", gap: 8 }}>
-                      <button onClick={confirmarEdicion}
-                        style={{ flex: 2, padding: "8px", background: T.accent, border: "none", borderRadius: 8, color: "#06080F", fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
-                        {t("resultado.confirmar")}
-                      </button>
-                      <button onClick={() => setEditandoIdx(null)}
-                        style={{ flex: 1, padding: "8px", background: T.s3, border: `1px solid ${T.border}`, borderRadius: 8, color: T.muted, fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
-                        {t("resultado.cancelar")}
-                      </button>
-                      <button onClick={() => eliminarAlimento(i)}
-                        aria-label={t("resultado.elim_alim")}
-                        style={{ padding: "8px 10px", background: T.dangerBg, border: `1px solid ${T.danger}44`, borderRadius: 8, color: T.danger, cursor: "pointer", display: "flex", alignItems: "center" }}>
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0" }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ fontSize: 14, color: T.text, fontWeight: 500 }}>{f.name}</span>
-                      {f.estimated_amount && (
-                        <span style={{ fontSize: 12, color: T.muted, marginLeft: 8 }}>{f.estimated_amount}</span>
-                      )}
-                    </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-                      <BadgeConfianza nivel={f.confidence} />
-                      <button onClick={() => abrirEditor(i)}
-                        aria-label={t("resultado.edit_alim")}
-                        style={{ background: T.s3, border: `1px solid ${T.border}`, borderRadius: 7, color: T.muted, cursor: "pointer", padding: "4px 7px", display: "flex", alignItems: "center" }}>
-                        <Edit3 size={12} />
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-
-            {/* Botón reanalizar — solo aparece cuando hay cambios */}
-            {modificado && (
-              <div style={{ marginTop: 14, paddingTop: 12, borderTop: `1px solid ${T.border}` }}>
-                {errorRe && (
-                  <div style={{ background: T.dangerBg, border: `1px solid ${T.danger}44`, borderRadius: 8, padding: "8px 12px", marginBottom: 8, fontSize: 12, color: T.danger }}>
-                    {errorRe}
-                  </div>
-                )}
-                <Boton
-                  onClick={reanalizar}
-                  disabled={reanalizando || (!datosImagen?.b64 && !datosImagen?.notaOriginal)}
-                  icono={reanalizando ? null : <Zap size={14} />}>
-                  {reanalizando ? (
-                    <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <div style={{ width: 13, height: 13, borderRadius: 99, border: "2px solid #06080F", borderTopColor: "transparent", animation: "spin .8s linear infinite" }} />
-                      {t("resultado.reanalizando")}
+        <section className={styles.seccion} aria-labelledby="res-alimentos">
+          <h3 id="res-alimentos" className={styles.h3}>{t("resultado.detectados")}</h3>
+          {alimentos.length > 0 ? (
+            <ul className={styles.lista}>
+              {alimentos.map((f, i) => (
+                <li key={i}>
+                  <button type="button" className={styles.fila} onClick={() => abrirEditor(i)}
+                    aria-label={`${t("resultado.edit_alim")}: ${f.name}${f.estimated_amount ? `, ${f.estimated_amount}` : ""}`}>
+                    <span className={styles.filaTextos}>
+                      <span className={styles.filaNombre}>{f.name}</span>
+                      {f.estimated_amount && <span className={styles.filaCant}>{f.estimated_amount}</span>}
                     </span>
-                  ) : t("resultado.reanalizar")}
-                </Boton>
-              </div>
-            )}
-          </Tarjeta>
-        )}
+                    {f.confidence && f.confidence !== "high" && <ConfidenceBadge level={f.confidence} />}
+                    <Pencil className={styles.lapiz} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : <p className={styles.vacio}>{t("resultado.sin_alimentos")}</p>}
 
-        {a.uncertaintyNotes?.length > 0 && (
-          <div style={{ background: T.warnBg, border: `1px solid ${T.warn}33`, borderRadius: 12, padding: "12px 14px", marginBottom: 12 }}>
-            <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
-              <AlertCircle size={14} color={T.warn} />
-              <span style={{ fontSize: 11, color: T.warn, fontWeight: 700, textTransform: "uppercase", letterSpacing: .5 }}>{t("resultado.notas_inc")}</span>
-            </div>
-            {a.uncertaintyNotes.map((n, i) => (
-              <div key={i} style={{ fontSize: 13, color: T.warn, opacity: .85, marginBottom: i < a.uncertaintyNotes.length - 1 ? 4 : 0 }}>{"•"} {n}</div>
-            ))}
+          <div aria-live="polite" className={styles.avisos}>
+            {modificado && (
+              <Banner tone="warning"
+                action={<Button variant="secondary" icon={<Sparkles />} onClick={reanalizar} loading={reanalizando} disabled={reanalizando || !puedeReanalizar}>
+                  {reanalizando ? t("resultado.reanalizando") : t("resultado.recalcular")}
+                </Button>}>
+                {t("resultado.cambios")}
+              </Banner>
+            )}
+            {errorRe && <Banner tone="danger" title={errorRe.titulo}>{errorRe.mensaje} {t("error.nada_perdido")}</Banner>}
+          </div>
+        </section>
+
+        {(a.uncertaintyNotes?.length > 0 || a.accuracyTips?.length > 0 || a.healthNotes?.length > 0) && (
+          <div className={styles.plegables}>
+            {a.uncertaintyNotes?.length > 0 && <Disclosure icon={<AlertCircle />} title={t("resultado.notas_inc")}>{listaNotas(a.uncertaintyNotes)}</Disclosure>}
+            {a.accuracyTips?.length > 0 && <Disclosure icon={<Target />} title={t("resultado.consejos")}>{listaNotas(a.accuracyTips)}</Disclosure>}
+            {a.healthNotes?.length > 0 && <Disclosure icon={<HeartPulse />} title={t("resultado.notas_salud")}>{listaNotas(a.healthNotes)}</Disclosure>}
           </div>
         )}
-
-        {a.accuracyTips?.length > 0 && (
-          <Tarjeta sx={{ marginBottom: 12 }}>
-            <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
-              <Target size={14} color={T.accent} />
-              <span style={{ fontSize: 11, color: T.accent, fontWeight: 700, textTransform: "uppercase", letterSpacing: .5 }}>{t("resultado.consejos")}</span>
-            </div>
-            {a.accuracyTips.map((tip, i) => (
-              <div key={i} style={{ fontSize: 13, color: T.muted, marginBottom: i < a.accuracyTips.length - 1 ? 4 : 0 }}>{"•"} {tip}</div>
-            ))}
-          </Tarjeta>
-        )}
-
-        {a.healthNotes?.length > 0 && (
-          <Tarjeta sx={{ marginBottom: 16 }}>
-            <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
-              <CheckCircle size={14} color={T.carb} />
-              <span style={{ fontSize: 11, color: T.carb, fontWeight: 700, textTransform: "uppercase", letterSpacing: .5 }}>{t("resultado.notas_salud")}</span>
-            </div>
-            {a.healthNotes.map((n, i) => (
-              <div key={i} style={{ fontSize: 13, color: T.muted, marginBottom: i < a.healthNotes.length - 1 ? 4 : 0 }}>{"•"} {n}</div>
-            ))}
-          </Tarjeta>
-        )}
-
-        <div style={{ display: "flex", gap: 10, marginBottom: 20 }}>
-          <Boton onClick={guardar} sx={{ flex: 2 }} icono={<Plus size={15} />}>{t("resultado.guardar")}</Boton>
-          <Boton onClick={onNuevaComida} variante="ghost" sx={{ flex: 1 }}>{t("resultado.nueva")}</Boton>
-        </div>
+        <div className={espacioActionBar} />
       </div>
+
+      <ActionBar>
+        <Button size="lg" variant="secondary" onClick={onNuevaComida} className={styles.nueva}>{t("resultado.nueva")}</Button>
+        <Button size="lg" icon={<Plus />} onClick={guardar} className={styles.guardar}>{t("resultado.guardar")}</Button>
+      </ActionBar>
+
+      <BottomSheet open={editandoIdx !== null} onClose={() => setEditandoIdx(null)} title={t("resultado.edit_alim")}
+        footer={<>
+          <Button fullWidth onClick={confirmarEdicion}>{t("resultado.confirmar")}</Button>
+          <Button fullWidth variant="ghost" icon={<Trash2 />} className={styles.eliminar} onClick={() => eliminarAlimento(editandoIdx)}>{t("resultado.elim_alim")}</Button>
+        </>}>
+        <div className={styles.editor}>
+          <TextField label={t("resultado.nombre")} value={editNombre} onChange={e => setEditNombre(e.target.value)} />
+          <TextField label={t("resultado.cantidad")} value={editCantidad} onChange={e => setEditCantidad(e.target.value)} placeholder={t("resultado.cant_ph")} />
+        </div>
+      </BottomSheet>
     </div>
   );
 }

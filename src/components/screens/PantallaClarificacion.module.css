@@ -1,0 +1,13 @@
+.cuerpo { display: flex; flex-direction: column; gap: var(--space-5); }
+.cabecera { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.sub { color: var(--text-secondary); font-size: var(--type-label-size); line-height: var(--type-label-line); }
+.dudas { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); background: var(--surface-2); border-radius: var(--radius-lg); }
+.h3 { font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: var(--weight-semibold); }
+.lista { list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
+.item { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
+.nombre { font-weight: var(--weight-semibold); }
+.cant { font-size: var(--type-label-size); color: var(--text-secondary); }
+.notas { padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); color: var(--text-secondary); font-size: var(--type-label-size); line-height: var(--type-label-line); }
+.macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.nota { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-secondary); font-weight: var(--weight-medium); }
+@media (max-width: 380px) { .macros { grid-template-columns: 1fr 1fr; } }

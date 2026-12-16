@@ -6,6 +6,8 @@ import {
 import { T, fmt } from "../../theme.js";
 import { useT, useIdioma } from "../../lib/i18n.jsx";
 import Boton from "../ui/Boton.jsx";
+import ListRow, { ListGroup } from "../ui/ListRow.jsx";
+import { Repeat, Settings } from "lucide-react";
 import {
   exportarBackup, leerArchivoBackup, restaurarBackup,
   CATEGORIAS, seleccionPorDefecto,
@@ -40,7 +42,7 @@ function MacroChip({ etiqueta, valor, color, bg }) {
   );
 }
 
-export default function PantallaCuenta({ perfil, objetivos, onEditar, onVolver, onDatosImportados }) {
+export default function PantallaCuenta({ perfil, objetivos, onEditar, onVolver, onDatosImportados, onFrecuentes, onAjustes }) {
   const t = useT();
   const { locale } = useIdioma();
   const [msg, setMsg] = useState(null);
@@ -141,6 +143,14 @@ export default function PantallaCuenta({ perfil, objetivos, onEditar, onVolver, 
 
           <Boton variante="ghost" onClick={onEditar} icono={<Edit3 size={15} />}>{t("cuenta.editar")}</Boton>
         </div>
+
+        {(onFrecuentes || onAjustes) && (
+          <ListGroup className="nai-cuenta-accesos">
+            {onFrecuentes && <ListRow icon={<Repeat />} title={t("menu.frecuentes")} subtitle={t("menu.frecuentes.sub")} chevron onClick={onFrecuentes} />}
+            {onAjustes && <ListRow icon={<Settings />} title={t("menu.ajustes")} subtitle={t("menu.ajustes.sub")} chevron onClick={onAjustes} />}
+          </ListGroup>
+        )}
+        <div style={{ height: 14 }} />
 
         {/* ── Apartado 2: Copia de seguridad ── */}
         <div style={{ background: T.surf, border: `1px solid ${T.border}`, borderRadius: T.r, padding: 16 }}>

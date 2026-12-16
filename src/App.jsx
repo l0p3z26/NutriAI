@@ -9,7 +9,10 @@ import { comprobarActualizacion } from "./lib/actualizacion.js";
 import { useT, traducir } from "./lib/i18n.jsx";
 import { BackContext } from "./lib/back.jsx";
 import { inicializarNotif, arranqueNotif, programarCumple, estadoCoachNotif } from "./lib/notificaciones.js";
-import NavInferior from "./components/screens/NavInferior.jsx";
+import { Home, History, Camera, ChefHat, MessageCircle, X } from "lucide-react";
+import AppShell from "./components/ui/AppShell.jsx";
+import BottomNav from "./components/ui/BottomNav.jsx";
+import Toast from "./components/ui/Toast.jsx";
 
 // Web/APK: no existe el puente de Electron, así que cada usuario trae su propia
 // clave de Gemini. En Electron la clave va incrustada y no hace falta el gate.
@@ -38,7 +41,6 @@ const PantallaChat          = lazy(() => import("./components/screens/PantallaCh
 const PantallaNotificaciones = lazy(() => import("./components/screens/PantallaNotificaciones.jsx"));
 const PantallaComidasFijas  = lazy(() => import("./components/screens/PantallaComidasFijas.jsx"));
 const PantallaPreparando    = lazy(() => import("./components/screens/PantallaPreparando.jsx"));
-const MenuLateral           = lazy(() => import("./components/screens/MenuLateral.jsx"));
 
 function Cargando({ texto }) {
   const t = useT();
@@ -50,7 +52,28 @@ function Cargando({ texto }) {
   );
 }
 
+// Teclado del móvil: mientras se escribe en un campo (pantalla táctil) se marca
+// <html data-teclado> y la barra inferior se oculta, para que el teclado no
+// tape el campo activo ni el botón principal.
+function useTecladoMovil() {
+  useEffect(() => {
+    const tactil = window.matchMedia?.("(pointer: coarse)")?.matches;
+    if (!tactil) return;
+    const esCampo = (el) => el && (el.tagName === "TEXTAREA" || el.isContentEditable ||
+      (el.tagName === "INPUT" && !["checkbox", "radio", "file", "button", "submit", "range"].includes(el.type)));
+    const actualizar = () => {
+      if (esCampo(document.activeElement)) document.documentElement.dataset.teclado = "";
+      else delete document.documentElement.dataset.teclado;
+    };
+    document.addEventListener("focusin", actualizar);
+    document.addEventListener("focusout", () => setTimeout(actualizar, 0));
+    return () => { document.removeEventListener("focusin", actualizar); };
+  }, []);
+}
+
 export default function App() {
+  const t = useT();
+  useTecladoMovil();
   const [pantalla, setPantalla] = useState("cargando");
   const [perfil, setPerfil] = useState(null);
   const [objetivos, setObjetivos] = useState(null);
@@ -69,8 +92,7 @@ export default function App() {
   // La pantalla de conexión se reutiliza como ajustes (cabecera compacta,
   // opción de borrar). true = abierta desde ajustes; false = onboarding.
   const [conexionAjustes, setConexionAjustes] = useState(false);
-  // Menú lateral (hamburguesa) y punto rojo del entrenador (mensajes sin leer).
-  const [menuAbierto, setMenuAbierto] = useState(false);
+  // Punto rojo del entrenador (avisos sin leer).
   const [coachNoLeido, setCoachNoLeido] = useState(false);
   // ¿Estamos en el flujo de alta (onboarding)? Orden: perfil → conexión →
   // preparar entrenador → optimización → panel. Lo usamos para encadenar pasos.
@@ -81,13 +103,9 @@ export default function App() {
 
   const abrirConexion = (ajustes = false) => { setConexionAjustes(ajustes); setPantalla("conexion"); };
 
-  // Navegación desde el menú lateral: cierra el menú y va al destino.
-  const navegarMenu = (destino) => {
-    setMenuAbierto(false);
-    if (destino === "conexion") return abrirConexion(true);
-    if (destino === "chat") setChatConvId(null);   // desde el menú, abre la lista
-    setPantalla(destino);   // "chat" | "ajustes" | "comidasfijas"
-  };
+  // Comidas frecuentes se abre desde Hoy o desde Perfil: "atrás" vuelve allí.
+  const [origenFrecuentes, setOrigenFrecuentes] = useState("dashboard");
+  const abrirFrecuentes = (desde) => { setOrigenFrecuentes(desde); setPantalla("comidasfijas"); };
 
   // Desde el buzón de Notificaciones: hablar con el entrenador sobre un resumen.
   const hablarSobreResumen = async (resumen) => {
@@ -138,6 +156,7 @@ export default function App() {
   const perfilRef = useRef(perfil);                   perfilRef.current = perfil;
   const origenRef = useRef(origenResultado);          origenRef.current = origenResultado;
   const conexionAjustesRef = useRef(conexionAjustes); conexionAjustesRef.current = conexionAjustes;
+  const origenFrecRef = useRef(origenFrecuentes);     origenFrecRef.current = origenFrecuentes;
   const enOnboardingRef = useRef(enOnboarding);       enOnboardingRef.current = enOnboarding;
 
   useEffect(() => {
@@ -210,7 +229,9 @@ export default function App() {
         }
         const p = pantallaRef.current;
         if (p === "dashboard" || p === "bienvenida" || p === "cargando") { CapApp.exitApp(); return; }
-        if (["analyze", "crear", "summary", "cuenta", "ajustes", "chat", "notificaciones", "comidasfijas"].includes(p)) { setPantalla("dashboard"); return; }
+        if (["analyze", "crear", "summary", "cuenta", "chat", "notificaciones"].includes(p)) { setPantalla("dashboard"); return; }
+        if (p === "ajustes") { setPantalla("cuenta"); return; }
+        if (p === "comidasfijas") { setPantalla(origenFrecRef.current); return; }
         if (p === "clarificacion") { setPantalla("analyze"); return; }
         if (p === "resultado") { setPantalla(origenRef.current); return; }
         if (p === "optimizacion") { setPantalla("dashboard"); return; }
@@ -283,15 +304,12 @@ export default function App() {
     const pasadas = todas.filter(m => new Date(m.createdAt).toDateString() !== hoy());
     await ss(KEYS.COMIDAS, [...pasadas, ...nuevas]);
     setAnalisis(null); setTipoComida(null); setPantalla("dashboard");
+    setDeshacer({ texto: traducir("resultado.guardada"), tono: "success" });
   };
 
-  // Aviso con "Deshacer" tras borrar: { texto, quitadas } (comidas a reponer).
+  // Aviso breve abajo: { texto, quitadas?, tono? }. Con `quitadas` (comidas a
+  // reponer) ofrece "Deshacer"; se cierra solo a los 6 s.
   const [deshacer, setDeshacer] = useState(null);
-  useEffect(() => {
-    if (!deshacer) return;
-    const id = setTimeout(() => setDeshacer(null), 6000);
-    return () => clearTimeout(id);
-  }, [deshacer]);
 
   const porFecha = (a, b) => new Date(a.createdAt) - new Date(b.createdAt);
 
@@ -337,12 +355,19 @@ export default function App() {
   }, [pantalla]);
 
   const navegar = s => {
+    if (s === pantalla) return;
     if (s === "analyze") { setAnalisis(null); setDatosImagen(null); setTipoComida(null); borradorAnalizar.current = null; }
+    if (s === "chat") setChatConvId(null);   // desde la barra, abre la lista
     setPantalla(s);
   };
 
-  const mostrarNav = perfil &&
-    !["bienvenida", "perfil", "profile_edit", "cargando", "clarificacion", "conexion", "optimizacion", "cuenta", "ajustes", "chat", "notificaciones", "comidasfijas", "preparando"].includes(pantalla);
+  // Pestañas de la barra inferior (en escritorio, raíl lateral).
+  const PESTANAS = ["dashboard", "summary", "analyze", "crear", "chat"];
+  const mostrarNav = !!perfil && ["dashboard", "summary", "analyze", "crear"].includes(pantalla);
+  // Pantallas ya rediseñadas (ancho completo); el resto mantiene su columna.
+  const REDISENADAS = ["dashboard", "analyze", "clarificacion", "resultado"];
+
+  const guardarBorrador = useCallback(b => { borradorAnalizar.current = b; }, []);
 
   const renderPantalla = () => {
     if (pantalla === "cargando") return <Cargando />;
@@ -378,28 +403,31 @@ export default function App() {
         onEditar={() => setPantalla("profile_edit")}
         onVolver={() => setPantalla("dashboard")}
         onDatosImportados={recargarTrasImportar}
+        onFrecuentes={() => abrirFrecuentes("cuenta")}
+        onAjustes={() => setPantalla("ajustes")}
       />
     );
     if (pantalla === "ajustes") return (
       <PantallaAjustes
-        onVolver={() => setPantalla("dashboard")}
+        onVolver={() => setPantalla("cuenta")}
         onConexion={esWeb ? () => abrirConexion(true) : undefined}
       />
     );
     if (pantalla === "dashboard") return (
       <PantallaInicio
-        perfil={perfil} objetivos={objetivos} comidas={comidas}
-        onAnalizar={() => setPantalla("analyze")}
+        objetivos={objetivos} comidas={comidas}
+        onAnalizar={() => navegar("analyze")}
         onEliminarComida={eliminarComida}
         onReiniciarDia={reiniciarDia}
         onNotificaciones={() => setPantalla("notificaciones")}
-        onMenu={() => setMenuAbierto(true)}
+        onPerfil={() => setPantalla("cuenta")}
+        onFrecuentes={() => abrirFrecuentes("dashboard")}
         coachNoLeido={coachNoLeido}
         onFeedback={manejarFeedback}
       />
     );
     if (pantalla === "comidasfijas") return (
-      <PantallaComidasFijas onVolver={() => setPantalla("dashboard")} />
+      <PantallaComidasFijas onVolver={() => setPantalla(origenFrecuentes)} />
     );
     if (pantalla === "chat") return (
       <PantallaChat
@@ -421,12 +449,11 @@ export default function App() {
         onContinuar={() => setPantalla(esAndroid ? "optimizacion" : "dashboard")}
       />
     );
-    if (pantalla === "analyze") return (
+    const analizar = (
       <PantallaAnalizar
-        perfil={perfil}
+        key="analizar"
         borrador={borradorAnalizar.current}
-        onBorrador={b => { borradorAnalizar.current = b; }}
-        onVolver={() => setPantalla("dashboard")}
+        onBorrador={guardarBorrador}
         onResultado={(res, b64, mime, nota, macros, tipo) => {
           setAnalisis(res);
           setDatosImagen({ b64, mime, notaOriginal: nota, macrosUsuario: macros });
@@ -443,6 +470,7 @@ export default function App() {
         }}
       />
     );
+    if (pantalla === "analyze") return (<>{analizar}{null}</>);
     if (pantalla === "crear") return (
       <PantallaCrear
         perfil={perfil}
@@ -450,14 +478,16 @@ export default function App() {
         onGuardarComida={guardarComida}
       />
     );
-    if (pantalla === "clarificacion") return (
+    // Aclaración: hoja sobre Analizar (que conserva el formulario debajo).
+    if (pantalla === "clarificacion") return (<>
+      {analizar}
       <PantallaClarificacion
         analisisInicial={analisis}
         datosImagen={datosImagen}
         onResultado={(res, datos) => { setAnalisis(res); if (datos) setDatosImagen(datos); setPantalla("resultado"); }}
         onVolver={() => setPantalla("analyze")}
       />
-    );
+    </>);
     if (pantalla === "resultado") return (
       <PantallaResultado
         analisis={analisis}
@@ -474,57 +504,48 @@ export default function App() {
     return null;
   };
 
+  const itemsNav = [
+    { id: "dashboard", label: t("nav.hoy"), icon: <Home /> },
+    { id: "summary", label: t("nav.historial"), icon: <History /> },
+    { id: "analyze", label: t("nav.analizar"), icon: <Camera />, primary: true },
+    { id: "crear", label: t("nav.recetas"), icon: <ChefHat /> },
+    { id: "chat", label: t("nav.entrenador"), icon: <MessageCircle /> },
+  ];
+  const contenido = (
+    <Suspense fallback={<Cargando />}>
+      {renderPantalla()}
+    </Suspense>
+  );
+
   return (
     <BackContext.Provider value={registrarAtras}>
-      <div style={{
-        maxWidth: 430, margin: "0 auto", minHeight: "100vh",
-        background: T.bg, position: "relative",
-        fontFamily: "'DM Sans', sans-serif", color: T.text,
-      }}>
+      <AppShell nav={mostrarNav && <BottomNav label={t("nav.principal")} items={itemsNav} active={PESTANAS.includes(pantalla) ? pantalla : null} onChange={navegar} />}>
         {actualizacion && !actuDescartada && pantalla !== "cargando" && (
-          <div style={{ position: "sticky", top: 0, zIndex: 300, background: T.accent, color: "#06080F", padding: "10px 14px", display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ position: "sticky", top: 0, zIndex: 300, background: T.accent, color: "#06080F", padding: "10px 14px", paddingTop: "calc(10px + env(safe-area-inset-top, 0px))", display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13.5, fontWeight: 800 }}>{traducir("actualizar.titulo")}{actualizacion.version ? ` (v${actualizacion.version})` : ""}</div>
+              <div style={{ fontSize: 14, fontWeight: 800 }}>{traducir("actualizar.titulo")}{actualizacion.version ? ` (v${actualizacion.version})` : ""}</div>
               <div style={{ fontSize: 12, opacity: .85, lineHeight: 1.4 }}>{actualizacion.mensaje || traducir("actualizar.sub")}</div>
             </div>
             <button onClick={() => { try { window.open(actualizacion.url, "_system"); } catch { /* no-op */ } }}
-              style={{ flexShrink: 0, background: "#06080F", color: T.accent, border: "none", borderRadius: 9, padding: "8px 12px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+              style={{ flexShrink: 0, minHeight: 48, background: "#06080F", color: T.accent, border: "none", borderRadius: 12, padding: "8px 14px", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
               {traducir("actualizar.boton")}
             </button>
             <button onClick={() => setActuDescartada(true)} aria-label={traducir("actualizar.cerrar")}
-              style={{ flexShrink: 0, background: "transparent", color: "#06080F", border: "none", cursor: "pointer", padding: 4, display: "flex", fontWeight: 800 }}>
-              ✕
+              style={{ flexShrink: 0, width: 48, height: 48, background: "transparent", color: "#06080F", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <X size={20} aria-hidden="true" />
             </button>
           </div>
         )}
-        <Suspense fallback={<Cargando />}>
-          {renderPantalla()}
-        </Suspense>
-        {mostrarNav && <NavInferior pantalla={pantalla} setPantalla={navegar} />}
-        {/* Aviso con "Deshacer" tras borrar una comida o reiniciar el día */}
-        <div role="status" aria-live="polite" style={{
-          position: "fixed", left: "50%", transform: "translateX(-50%)", zIndex: 250,
-          bottom: "calc(84px + env(safe-area-inset-bottom, 0px))",
-          width: "calc(100% - 32px)", maxWidth: 398, pointerEvents: deshacer ? "auto" : "none",
-        }}>
-          {deshacer && (
-            <div style={{ background: T.s3, border: `1px solid ${T.border}`, borderRadius: 12, padding: "6px 6px 6px 16px", display: "flex", alignItems: "center", gap: 12, boxShadow: "0 8px 24px rgba(0,0,0,.45)" }}>
-              <div style={{ flex: 1, minWidth: 0, fontSize: 14, color: T.text }}>{deshacer.texto}</div>
-              <button onClick={deshacerBorrado}
-                style={{ flexShrink: 0, minHeight: 44, background: "none", border: "none", color: T.accent, fontSize: 14, fontWeight: 700, cursor: "pointer", padding: "0 12px", fontFamily: "inherit" }}>
-                {traducir("comun.deshacer")}
-              </button>
-            </div>
-          )}
-        </div>
-        <Suspense fallback={null}>
-          <MenuLateral
-            abierto={menuAbierto}
-            onCerrar={() => setMenuAbierto(false)}
-            onNavegar={navegarMenu}
-          />
-        </Suspense>
-      </div>
+        {REDISENADAS.includes(pantalla) ? contenido : (
+          <div style={{ maxWidth: 430, margin: "0 auto", minHeight: "100vh", background: T.bg, position: "relative", color: T.text }}>
+            {contenido}
+          </div>
+        )}
+      </AppShell>
+      {/* Aviso breve: "Deshacer" tras borrar una comida o reiniciar el día; confirmación al guardar */}
+      <Toast open={!!deshacer} message={deshacer?.texto} tone={deshacer?.tono || "info"}
+        actionLabel={deshacer?.quitadas ? traducir("comun.deshacer") : undefined} onAction={deshacerBorrado}
+        onClose={() => setDeshacer(null)} duration={deshacer?.quitadas ? 6000 : 3000} withNav={mostrarNav} />
     </BackContext.Provider>
   );
 }

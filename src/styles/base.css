@@ -89,3 +89,11 @@ button { cursor: pointer; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Teclado del móvil abierto (lo marca App.jsx): sin barra inferior y con la
+   barra de acción pegada al borde, justo encima del teclado. */
+@media (max-width: 899px) {
+  html[data-teclado] .nai-ocultar-teclado { display: none; }
+  html[data-teclado] .nai-barra-accion { bottom: 0; padding-bottom: var(--space-3); }
+  html[data-teclado] main { padding-bottom: var(--space-4) !important; }
+}

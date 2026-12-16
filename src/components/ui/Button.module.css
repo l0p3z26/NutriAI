@@ -26,7 +26,7 @@
 .lg { min-height: var(--control-lg); padding-inline: var(--space-6); font-size: 1.0625rem; }
 .full { display: flex; width: 100%; }
 
-.text { min-width: 0; overflow-wrap: anywhere; }
+.text { min-width: 0; overflow-wrap: break-word; }
 .icon { display: inline-flex; flex-shrink: 0; }
 .icon svg { width: var(--icon-md); height: var(--icon-md); }
 
