@@ -4,8 +4,11 @@ import styles from "./Disclosure.module.css";
 
 // Sección plegable ("Añadir detalles", "Más detalles"…). Botón con
 // aria-expanded; el contenido solo se pinta abierto (fuera del foco al cerrar).
-export default function Disclosure({ title, subtitle, icon, defaultOpen = false, children, className = "" }) {
-  const [abierto, setAbierto] = useState(defaultOpen);
+// Con `open` + `onToggle` funciona controlado; si no, guarda su propio estado.
+export default function Disclosure({ title, subtitle, icon, defaultOpen = false, open, onToggle, children, className = "" }) {
+  const [interno, setInterno] = useState(defaultOpen);
+  const abierto = open ?? interno;
+  const setAbierto = (f) => { const v = typeof f === "function" ? f(abierto) : f; if (open === undefined) setInterno(v); onToggle?.(v); };
   const id = useId();
   return (
     <div className={[styles.wrap, abierto && styles.open, className].filter(Boolean).join(" ")}>

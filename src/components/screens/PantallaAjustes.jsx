@@ -1,10 +1,12 @@
+// ═══════════════════════════════════════════════════════
+// AJUSTES: lista agrupada estándar con sub-vistas (idioma, notificaciones,
+// historial de versiones). Misma lógica que antes.
+// ═══════════════════════════════════════════════════════
 import { useState, useEffect, useRef } from "react";
 import {
-  ChevronLeft, ChevronRight, Globe, User, History, Code2, Check,
-  ChevronDown, ChevronUp, KeyRound, Smartphone, Bell, Trash2, Plus, Heart, Dumbbell,
+  Globe, User, History, Code2, Check, KeyRound, Smartphone, Bell, Trash2, Plus, Heart, ExternalLink,
 } from "lucide-react";
-import { T } from "../../theme.js";
-import { useIdioma, useT, IDIOMAS, traducir } from "../../lib/i18n.jsx";
+import { useIdioma, useT, IDIOMAS } from "../../lib/i18n.jsx";
 import { useAtras } from "../../lib/back.jsx";
 import { ICONOS, ICONO_POR_DEFECTO, getIconoActual, cambiarIcono, soportaCambioIcono } from "../../lib/appIcon.js";
 import {
@@ -13,6 +15,14 @@ import {
   getConfigCoach, setConfigCoach, reprogramarCoach,
 } from "../../lib/notificaciones.js";
 import OptimizacionAndroid from "../ui/OptimizacionAndroid.jsx";
+import TopBar from "../ui/TopBar.jsx";
+import Button from "../ui/Button.jsx";
+import IconButton from "../ui/IconButton.jsx";
+import Banner from "../ui/Banner.jsx";
+import Switch from "../ui/Switch.jsx";
+import Disclosure from "../ui/Disclosure.jsx";
+import ListRow, { ListGroup } from "../ui/ListRow.jsx";
+import styles from "./PantallaAjustes.module.css";
 
 export const VERSION_APP = "1.5.2";
 const URL_PORTFOLIO = "https://l0p3z26.github.io/portfolio";
@@ -37,36 +47,17 @@ const abrirEnlace = (url) => {
   try { window.open(url, "_system"); } catch { /* no-op */ }
 };
 
-function Fila({ icono, titulo, sub, onClick }) {
+// Hora escrita en dos campos numéricos (HH : MM), como antes: con el teclado
+// numérico y salto automático al minuto.
+function CampoHora({ h, m, onH, onM, onBlur, minutoRef, etiqueta }) {
+  const t = useT();
   return (
-    <button onClick={onClick}
-      style={{
-        width: "100%", display: "flex", alignItems: "center", gap: 14,
-        background: T.surf, border: `1px solid ${T.border}`, borderRadius: 14,
-        padding: "14px 16px", cursor: "pointer", textAlign: "left", marginBottom: 10,
-      }}>
-      <div style={{ color: T.accent, flexShrink: 0, display: "flex" }}>{icono}</div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 15.5, fontWeight: 700, color: T.text }}>{titulo}</div>
-        <div style={{ fontSize: 13, color: T.muted, marginTop: 1 }}>{sub}</div>
-      </div>
-      <ChevronRight size={18} color={T.dim} style={{ flexShrink: 0 }} />
-    </button>
-  );
-}
-
-function TituloSeccion({ children }) {
-  return <div style={{ fontSize: 13, color: T.accent, fontWeight: 700, margin: "8px 0 10px", paddingLeft: 2 }}>{children}</div>;
-}
-
-function Cabecera({ titulo, onVolver }) {
-  return (
-    <div style={{ padding: "20px 20px 4px", display: "flex", alignItems: "center", gap: 12 }}>
-      <button onClick={onVolver} aria-label={traducir("comun.volver")}
-        style={{ width: 34, height: 34, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: T.s2, border: `1px solid ${T.border}`, borderRadius: 10, color: T.muted, cursor: "pointer", padding: 0 }}>
-        <ChevronLeft size={18} />
-      </button>
-      <h2 style={{ fontFamily: "'Sora',sans-serif", fontSize: 24, fontWeight: 800, color: T.text }}>{titulo}</h2>
+    <div className={styles.hora} role="group" aria-label={etiqueta}>
+      <input type="text" inputMode="numeric" value={h} maxLength={2} placeholder="HH" aria-label={t("notif.hh")}
+        onChange={(e) => onH(e.target.value)} onBlur={onBlur} className={styles.horaInput} />
+      <span className={styles.dosPuntos} aria-hidden="true">:</span>
+      <input ref={minutoRef} type="text" inputMode="numeric" value={m} maxLength={2} placeholder="MM" aria-label={t("notif.mm")}
+        onChange={(e) => onM(e.target.value)} onBlur={onBlur} className={styles.horaInput} />
     </div>
   );
 }
@@ -195,7 +186,7 @@ export default function PantallaAjustes({ onVolver, onConexion }) {
 
   const fmtHora = (h, m) => `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 
-  // Logo de la cabecera = preview del icono activo (Clásico / Hoja).
+  // Logo de "Sobre la app" = preview del icono activo (Clásico / Hoja).
   const logoSrc = ICONOS.find((i) => i.id === (iconoActual || ICONO_POR_DEFECTO))?.preview || "icon-preview-default.png";
 
   // Atrás de Android: cierra la sub-vista (idioma/historial) antes de salir.
@@ -216,28 +207,26 @@ export default function PantallaAjustes({ onVolver, onConexion }) {
   };
 
   const volver = () => (vista === "menu" ? onVolver() : setVista("menu"));
+  const nombreIcono = (ic) => t(`ajustes.icono.${ic.id}`);
 
   // ── Sub-vista: idioma ──
   if (vista === "idioma") {
     return (
-      <div style={{ minHeight: "100vh", background: T.bg, display: "flex", flexDirection: "column" }}>
-        <Cabecera titulo={t("idioma.titulo")} onVolver={volver} />
-        <p style={{ fontSize: 13, color: T.muted, padding: "6px 20px 12px" }}>{t("idioma.sub")}</p>
-        <div style={{ padding: "0 20px" }}>
-          {IDIOMAS.map((i) => {
-            const activo = i.code === idioma;
-            return (
-              <button key={i.code} onClick={() => setIdioma(i.code)}
-                style={{
-                  width: "100%", display: "flex", alignItems: "center", gap: 12,
-                  background: T.surf, border: `1px solid ${activo ? T.accent : T.border}`,
-                  borderRadius: 14, padding: "14px 16px", cursor: "pointer", marginBottom: 10,
-                }}>
-                <span style={{ flex: 1, textAlign: "left", fontSize: 15.5, fontWeight: activo ? 700 : 500, color: activo ? T.accent : T.text }}>{i.nombre}</span>
-                {activo && <Check size={18} color={T.accent} />}
-              </button>
-            );
-          })}
+      <div className={styles.pagina}>
+        <TopBar title={t("idioma.titulo")} subtitle={t("idioma.sub")} onBack={volver} />
+        <div className={styles.contenido}>
+          <div className={styles.opciones} role="radiogroup" aria-label={t("idioma.titulo")}>
+            {IDIOMAS.map((i) => {
+              const activo = i.code === idioma;
+              return (
+                <button key={i.code} type="button" role="radio" aria-checked={activo} lang={i.code}
+                  className={[styles.opcion, activo && styles.opcionActiva].filter(Boolean).join(" ")} onClick={() => setIdioma(i.code)}>
+                  <span>{i.nombre}</span>
+                  {activo && <Check aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     );
@@ -246,31 +235,25 @@ export default function PantallaAjustes({ onVolver, onConexion }) {
   // ── Sub-vista: historial ──
   if (vista === "historial") {
     return (
-      <div style={{ minHeight: "100vh", background: T.bg, display: "flex", flexDirection: "column" }}>
-        <Cabecera titulo={t("hist.titulo")} onVolver={volver} />
-        <div style={{ flex: 1, padding: "12px 20px 32px", overflowY: "auto" }}>
-          {VERSIONES.map((ver) => {
-            const desplegada = abierta === ver.v;
-            return (
-              <div key={ver.v}
-                style={{ background: desplegada && ver.nuevo ? T.accentBg : T.surf, border: `1px solid ${desplegada && ver.nuevo ? T.accentBdr : T.border}`, borderRadius: 16, marginBottom: 12, overflow: "hidden" }}>
-                <button onClick={() => setAbierta(desplegada ? null : ver.v)}
-                  style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, background: "none", border: "none", cursor: "pointer", padding: "14px 16px", textAlign: "left" }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: T.accent, background: T.s2, borderRadius: 8, padding: "4px 8px", flexShrink: 0 }}>v{ver.v}</span>
-                  <span style={{ flex: 1, fontSize: 15, fontWeight: 700, color: T.text }}>{t(ver.tituloKey)}</span>
-                  {ver.nuevo && (
-                    <span style={{ fontSize: 10, fontWeight: 800, color: T.accent, background: T.accentBg, border: `1px solid ${T.accentBdr}`, borderRadius: 6, padding: "3px 7px", letterSpacing: .5 }}>{t("hist.nuevo")}</span>
-                  )}
-                  {desplegada ? <ChevronUp size={18} color={T.muted} /> : <ChevronDown size={18} color={T.muted} />}
-                </button>
-                {desplegada && (
-                  <div style={{ padding: "0 16px 16px", borderTop: `1px solid ${T.border}`, marginTop: 2, paddingTop: 12 }}>
-                    <div style={{ fontSize: 14, color: T.muted, lineHeight: 1.7, whiteSpace: "pre-line" }}>{t(ver.cuerpoKey)}</div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+      <div className={styles.pagina}>
+        <TopBar title={t("hist.titulo")} onBack={volver} />
+        <div className={styles.contenido}>
+          <ul className={styles.versiones}>
+            {VERSIONES.map((ver) => {
+              const desplegada = abierta === ver.v;
+              return (
+                <li key={ver.v} className={styles.version}>
+                  <button type="button" className={styles.versionCab} aria-expanded={desplegada} onClick={() => setAbierta(desplegada ? null : ver.v)}>
+                    <span className={styles.versionNum}>v{ver.v}</span>
+                    <span className={styles.versionTitulo}>{t(ver.tituloKey)}</span>
+                    {ver.nuevo && <span className={styles.nuevo}>{t("hist.nuevo")}</span>}
+                    <span className={[styles.flecha, desplegada && styles.flechaAbierta].filter(Boolean).join(" ")} aria-hidden="true" />
+                  </button>
+                  {desplegada && <p className={styles.versionCuerpo}>{t(ver.cuerpoKey)}</p>}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </div>
     );
@@ -279,119 +262,76 @@ export default function PantallaAjustes({ onVolver, onConexion }) {
   // ── Sub-vista: notificaciones ──
   if (vista === "notificaciones" && notifCfg) {
     return (
-      <div style={{ minHeight: "100vh", background: T.bg, display: "flex", flexDirection: "column" }}>
-        <Cabecera titulo={t("notif.titulo")} onVolver={volver} />
-        <div style={{ flex: 1, padding: "6px 20px 32px", overflowY: "auto" }}>
-          <p style={{ fontSize: 13, color: T.muted, lineHeight: 1.6, marginBottom: 16 }}>{t("notif.sub")}</p>
+      <div className={styles.pagina}>
+        <TopBar title={t("notif.titulo")} onBack={volver} />
+        <div className={styles.contenido}>
+          <p className={styles.texto}>{t("notif.sub")}</p>
 
           {!notifPermiso && (
-            <div style={{ background: T.warnBg, border: `1px solid ${T.warn}44`, borderRadius: 14, padding: 16, marginBottom: 16 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: T.warn, marginBottom: 4 }}>{t("notif.permiso_titulo")}</div>
-              <div style={{ fontSize: 13, color: T.warn, opacity: .9, lineHeight: 1.5, marginBottom: 12 }}>{t("notif.permiso_texto")}</div>
-              <button onClick={permitirNotif}
-                style={{ background: T.warn, color: "#06080F", border: "none", borderRadius: 10, padding: "9px 16px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
-                {t("notif.permiso_boton")}
-              </button>
-            </div>
+            <Banner tone="warning" title={t("notif.permiso_titulo")}
+              action={<Button variant="secondary" onClick={permitirNotif}>{t("notif.permiso_boton")}</Button>}>
+              {t("notif.permiso_texto")}
+            </Banner>
           )}
 
-          {/* Interruptor general */}
-          <button onClick={toggleNotif}
-            style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, background: T.surf, border: `1px solid ${T.border}`, borderRadius: 14, padding: "14px 16px", cursor: "pointer", marginBottom: 18 }}>
-            <div style={{ color: T.accent, display: "flex" }}><Bell size={22} /></div>
-            <div style={{ flex: 1, textAlign: "left", fontSize: 15.5, fontWeight: 700, color: T.text }}>{t("notif.activar")}</div>
-            <div style={{ width: 46, height: 27, borderRadius: 99, background: notifCfg.activadas ? T.accent : T.s3, border: `1px solid ${notifCfg.activadas ? T.accent : T.border}`, position: "relative", transition: "background .2s", flexShrink: 0 }}>
-              <div style={{ position: "absolute", top: 2, left: notifCfg.activadas ? 21 : 2, width: 21, height: 21, borderRadius: 99, background: notifCfg.activadas ? "#06080F" : T.muted, transition: "left .2s" }} />
+          <section className={styles.bloque}>
+            <div className={styles.tarjeta}>
+              <Switch label={t("notif.activar")} checked={notifCfg.activadas} onChange={toggleNotif} />
             </div>
-          </button>
-
-          {notifCfg.activadas && (
-            <>
-              <TituloSeccion>{t("notif.horas")}</TituloSeccion>
-              {notifCfg.horas.length === 0 ? (
-                <div style={{ fontSize: 13, color: T.muted, padding: "6px 2px 12px" }}>{t("notif.sin_horas")}</div>
-              ) : (
-                notifCfg.horas.map(({ h, m }) => (
-                  <div key={`${h}:${m}`}
-                    style={{ display: "flex", alignItems: "center", gap: 12, background: T.surf, border: `1px solid ${T.border}`, borderRadius: 12, padding: "12px 16px", marginBottom: 10 }}>
-                    <Bell size={16} color={T.muted} />
-                    <div style={{ flex: 1, fontSize: 17, fontWeight: 700, color: T.text, fontFamily: "'Sora',sans-serif" }}>{fmtHora(h, m)}</div>
-                    <button onClick={() => quitarHora(h, m)} aria-label={t("notif.eliminar")}
-                      style={{ background: T.dangerBg, border: `1px solid ${T.danger}44`, borderRadius: 8, color: T.danger, cursor: "pointer", padding: "6px 8px", display: "flex" }}>
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
-                ))
-              )}
-
-              <div style={{ display: "flex", gap: 8, marginTop: 6, alignItems: "center" }}>
-                <input type="text" inputMode="numeric" value={nuevaH} maxLength={2} placeholder="HH" aria-label="HH"
-                  onChange={(e) => { const d = soloDig(e.target.value); setNuevaH(d); if (d.length === 2) minutoRef.current?.focus(); }}
-                  style={{ width: 58, textAlign: "center", padding: "11px 8px", background: T.s2, border: `1px solid ${T.border}`, borderRadius: 10, color: T.text, fontSize: 16, fontWeight: 700, outline: "none", fontFamily: "'Sora',sans-serif" }} />
-                <span style={{ fontSize: 18, fontWeight: 800, color: T.muted }}>:</span>
-                <input ref={minutoRef} type="text" inputMode="numeric" value={nuevaM} maxLength={2} placeholder="MM" aria-label="MM"
-                  onChange={(e) => setNuevaM(soloDig(e.target.value))}
-                  style={{ width: 58, textAlign: "center", padding: "11px 8px", background: T.s2, border: `1px solid ${T.border}`, borderRadius: 10, color: T.text, fontSize: 16, fontWeight: 700, outline: "none", fontFamily: "'Sora',sans-serif" }} />
-                <button onClick={anadirHora} disabled={!horaEscritaValida()}
-                  style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: horaEscritaValida() ? T.accent : T.s3, color: horaEscritaValida() ? "#06080F" : T.muted, border: "none", borderRadius: 10, padding: "11px 12px", fontSize: 14, fontWeight: 700, cursor: horaEscritaValida() ? "pointer" : "default", fontFamily: "inherit" }}>
-                  <Plus size={16} /> {t("notif.anadir")}
-                </button>
-              </div>
-              <p style={{ fontSize: 11.5, color: T.dim, marginTop: 8 }}>{t("notif.hora_ayuda")}</p>
-            </>
-          )}
-
-          {/* Abrir ajustes de notificación de Android (para conceder permiso) */}
-          <button onClick={abrirAjustesAndroid}
-            style={{ width: "100%", marginTop: 18, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: T.s2, border: `1px solid ${T.border}`, color: T.text, borderRadius: 12, padding: "11px", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
-            <Smartphone size={15} /> {t("notif.abrir_ajustes")}
-          </button>
-
-          {/* Resumen diario del entrenador personal */}
-          {coachCfg && (
-            <div style={{ marginTop: 24 }}>
-              <TituloSeccion>{t("notif.coach_seccion")}</TituloSeccion>
-              <p style={{ fontSize: 12.5, color: T.muted, lineHeight: 1.55, margin: "0 0 12px" }}>{t("notif.coach_sub")}</p>
-
-              <button onClick={toggleCoach}
-                style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, background: T.surf, border: `1px solid ${T.border}`, borderRadius: 14, padding: "14px 16px", cursor: "pointer", marginBottom: 12 }}>
-                <div style={{ color: T.accent, display: "flex" }}><Dumbbell size={22} /></div>
-                <div style={{ flex: 1, textAlign: "left", fontSize: 15.5, fontWeight: 700, color: T.text }}>{t("notif.coach_activar")}</div>
-                <div style={{ width: 46, height: 27, borderRadius: 99, background: coachCfg.activado ? T.accent : T.s3, border: `1px solid ${coachCfg.activado ? T.accent : T.border}`, position: "relative", transition: "background .2s", flexShrink: 0 }}>
-                  <div style={{ position: "absolute", top: 2, left: coachCfg.activado ? 21 : 2, width: 21, height: 21, borderRadius: 99, background: coachCfg.activado ? "#06080F" : T.muted, transition: "left .2s" }} />
+            {notifCfg.activadas && (
+              <>
+                <h2 className={styles.h2}>{t("notif.horas")}</h2>
+                {notifCfg.horas.length === 0 ? (
+                  <p className={styles.texto}>{t("notif.sin_horas")}</p>
+                ) : (
+                  <ul className={styles.horas}>
+                    {notifCfg.horas.map(({ h, m }) => (
+                      <li key={`${h}:${m}`} className={styles.horaFila}>
+                        <Bell aria-hidden="true" className={styles.horaIcono} />
+                        <span className={styles.horaTexto}>{fmtHora(h, m)}</span>
+                        <IconButton icon={<Trash2 />} label={`${t("notif.eliminar")} ${fmtHora(h, m)}`} onClick={() => quitarHora(h, m)} className={styles.quitar} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className={styles.anadir}>
+                  <CampoHora etiqueta={t("notif.anadir")} h={nuevaH} m={nuevaM} minutoRef={minutoRef}
+                    onH={(v) => { const d = soloDig(v); setNuevaH(d); if (d.length === 2) minutoRef.current?.focus(); }}
+                    onM={(v) => setNuevaM(soloDig(v))} />
+                  <Button icon={<Plus />} onClick={anadirHora} disabled={!horaEscritaValida()} className={styles.anadirBoton}>{t("notif.anadir")}</Button>
                 </div>
-              </button>
+                <p className={styles.ayuda}>{t("notif.hora_ayuda")}</p>
+              </>
+            )}
+            <Button variant="secondary" icon={<Smartphone />} onClick={abrirAjustesAndroid}>{t("notif.abrir_ajustes")}</Button>
+          </section>
 
+          {coachCfg && (
+            <section className={styles.bloque} aria-labelledby="aj-coach">
+              <h2 id="aj-coach" className={styles.h2}>{t("notif.coach_seccion")}</h2>
+              <p className={styles.texto}>{t("notif.coach_sub")}</p>
+              <div className={styles.tarjeta}>
+                <Switch label={t("notif.coach_activar")} checked={coachCfg.activado} onChange={toggleCoach} />
+              </div>
               {coachCfg.activado && (
                 <>
-                  <div style={{ fontSize: 13, color: T.muted, marginBottom: 8 }}>{t("notif.coach_hora")}</div>
-                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    <input type="text" inputMode="numeric" value={coachH} maxLength={2} placeholder="HH" aria-label="HH"
-                      onChange={(e) => { const d = soloDig(e.target.value); setCoachH(d); if (d.length === 2) coachMinRef.current?.focus(); }}
-                      onBlur={guardarHoraCoach}
-                      style={{ width: 58, textAlign: "center", padding: "11px 8px", background: T.s2, border: `1px solid ${T.border}`, borderRadius: 10, color: T.text, fontSize: 16, fontWeight: 700, outline: "none", fontFamily: "'Sora',sans-serif" }} />
-                    <span style={{ fontSize: 18, fontWeight: 800, color: T.muted }}>:</span>
-                    <input ref={coachMinRef} type="text" inputMode="numeric" value={coachM} maxLength={2} placeholder="MM" aria-label="MM"
-                      onChange={(e) => setCoachM(soloDig(e.target.value))}
-                      onBlur={guardarHoraCoach}
-                      style={{ width: 58, textAlign: "center", padding: "11px 8px", background: T.s2, border: `1px solid ${T.border}`, borderRadius: 10, color: T.text, fontSize: 16, fontWeight: 700, outline: "none", fontFamily: "'Sora',sans-serif" }} />
-                    <button onClick={guardarHoraCoach}
-                      style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, background: T.accent, color: "#06080F", border: "none", borderRadius: 10, padding: "11px 12px", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
-                      <Check size={16} /> {t("notif.coach_guardar")}
-                    </button>
+                  <p className={styles.etiqueta}>{t("notif.coach_hora")}</p>
+                  <div className={styles.anadir}>
+                    <CampoHora etiqueta={t("notif.coach_hora")} h={coachH} m={coachM} minutoRef={coachMinRef} onBlur={guardarHoraCoach}
+                      onH={(v) => { const d = soloDig(v); setCoachH(d); if (d.length === 2) coachMinRef.current?.focus(); }}
+                      onM={(v) => setCoachM(soloDig(v))} />
+                    <Button icon={<Check />} onClick={guardarHoraCoach} className={styles.anadirBoton}>{t("notif.coach_guardar")}</Button>
                   </div>
                 </>
               )}
-
-            </div>
+            </section>
           )}
 
-          {/* Optimización del sistema: inicio automático + batería sin restricciones */}
-          <div style={{ marginTop: 24 }}>
-            <TituloSeccion>{t("optim.seccion")}</TituloSeccion>
-            <p style={{ fontSize: 12.5, color: T.muted, lineHeight: 1.55, margin: "0 0 12px" }}>{t("optim.seccion_sub")}</p>
+          <section className={styles.bloque} aria-labelledby="aj-optim">
+            <h2 id="aj-optim" className={styles.h2}>{t("optim.seccion")}</h2>
+            <p className={styles.texto}>{t("optim.seccion_sub")}</p>
             <OptimizacionAndroid />
-          </div>
+          </section>
         </div>
       </div>
     );
@@ -400,92 +340,52 @@ export default function PantallaAjustes({ onVolver, onConexion }) {
   // ── Vista principal ──
   const rango = `${VERSIONES[VERSIONES.length - 1].v} - ${VERSIONES[0].v}`;
   return (
-    <div style={{ minHeight: "100vh", background: T.bg, display: "flex", flexDirection: "column" }}>
-      <Cabecera titulo={t("ajustes.titulo")} onVolver={volver} />
+    <div className={styles.pagina}>
+      <TopBar title={t("ajustes.titulo")} onBack={volver} />
+      <div className={styles.contenido}>
+        <ListGroup title={t("ajustes.config")}>
+          {onConexion && <ListRow icon={<KeyRound />} title={t("ajustes.ia")} subtitle={t("ajustes.ia.sub")} chevron onClick={onConexion} />}
+          <ListRow icon={<Globe />} title={t("ajustes.idioma")} subtitle={IDIOMAS.find((i) => i.code === idioma)?.nombre || t("ajustes.idioma.sub")} chevron onClick={() => setVista("idioma")} />
+          {mostrarNotif && <ListRow icon={<Bell />} title={t("ajustes.notif")} subtitle={t("ajustes.notif.sub")} chevron onClick={() => setVista("notificaciones")} />}
+        </ListGroup>
 
-      <div style={{ flex: 1, padding: "8px 20px 32px", overflowY: "auto" }}>
-        {/* Cabecera de la app */}
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", padding: "18px 0 22px" }}>
-          <img src={logoSrc} alt="NutriAI" width={92} height={92}
-            style={{ borderRadius: 22, boxShadow: `0 0 40px ${T.accent}22`, marginBottom: 14 }} />
-          <div style={{ fontFamily: "'Sora',sans-serif", fontSize: 26, fontWeight: 800, color: T.text }}>NutriAI</div>
-          <div style={{ fontSize: 15, color: T.accent, fontWeight: 600, marginTop: 2 }}>{t("ajustes.por")} l0p3z.26</div>
-          <div style={{ fontSize: 13, color: T.muted, marginTop: 8 }}>{t("ajustes.version")} {VERSION_APP}</div>
-        </div>
-
-        {/* Configuración */}
-        <TituloSeccion>{t("ajustes.config")}</TituloSeccion>
-        {onConexion && (
-          <Fila icono={<KeyRound size={22} />} titulo={t("ajustes.ia")} sub={t("ajustes.ia.sub")} onClick={onConexion} />
-        )}
-        <Fila icono={<Globe size={22} />} titulo={t("ajustes.idioma")} sub={t("ajustes.idioma.sub")} onClick={() => setVista("idioma")} />
-        {mostrarNotif && (
-          <Fila icono={<Bell size={22} />} titulo={t("ajustes.notif")} sub={t("ajustes.notif.sub")} onClick={() => setVista("notificaciones")} />
-        )}
-
-        {/* Sobre la aplicación */}
-        <TituloSeccion>{t("ajustes.sobre")}</TituloSeccion>
-        <Fila icono={<User size={22} />}    titulo={t("ajustes.dev")}       sub={t("ajustes.dev.sub")}    onClick={() => abrirEnlace(URL_PORTFOLIO)} />
-        <Fila icono={<History size={22} />} titulo={t("ajustes.historial")} sub={rango}                   onClick={() => setVista("historial")} />
-        <Fila icono={<Code2 size={22} />}   titulo={t("ajustes.fuente")}    sub={t("ajustes.fuente.sub")} onClick={() => abrirEnlace(URL_GITHUB)} />
-        <Fila icono={<Heart size={22} />}   titulo={t("ajustes.donar")}     sub={t("ajustes.donar.sub")}  onClick={() => abrirEnlace(URL_PAYPAL)} />
-
-        {/* Icono de la app (desplegable, abajo del todo) — solo Android */}
         {mostrarIconos && (
-          <div style={{ background: T.surf, border: `1px solid ${T.border}`, borderRadius: 14, marginTop: 8, overflow: "hidden" }}>
-            <button onClick={() => setIconoAbierto((v) => !v)}
-              style={{ width: "100%", display: "flex", alignItems: "center", gap: 14, background: "none", border: "none", cursor: "pointer", padding: "14px 16px", textAlign: "left" }}>
-              <div style={{ color: T.accent, flexShrink: 0, display: "flex" }}><Smartphone size={22} /></div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 15.5, fontWeight: 700, color: T.text }}>{t("ajustes.icono")}</div>
-                <div style={{ fontSize: 13, color: T.muted, marginTop: 1 }}>{t("ajustes.icono.sub")}</div>
-              </div>
-              {iconoAbierto ? <ChevronDown size={18} color={T.muted} /> : <ChevronRight size={18} color={T.muted} />}
-            </button>
-            {iconoAbierto && (
-              <div style={{ padding: "4px 16px 16px", borderTop: `1px solid ${T.border}` }}>
-                <div style={{ display: "flex", gap: 12, marginTop: 14 }}>
-                  {ICONOS.map((ic) => {
-                    const activo = ic.id === iconoActual;
-                    return (
-                      <button key={ic.id} onClick={() => elegirIcono(ic.id)} disabled={cambiandoIcono}
-                        style={{
-                          flex: 1, background: T.s2, border: `2px solid ${activo ? T.accent : T.border}`,
-                          borderRadius: 14, padding: 12, cursor: cambiandoIcono ? "wait" : "pointer",
-                          display: "flex", flexDirection: "column", alignItems: "center", gap: 8, position: "relative",
-                        }}>
-                        <img src={ic.preview} alt={ic.nombre} width={60} height={60} style={{ borderRadius: 15 }} />
-                        <span style={{ fontSize: 13, color: activo ? T.accent : T.muted, fontWeight: activo ? 700 : 500 }}>{ic.nombre}</span>
-                        {activo && (
-                          <div style={{ position: "absolute", top: 8, right: 8, background: T.accent, borderRadius: 99, width: 20, height: 20, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                            <Check size={13} color="#06080F" />
-                          </div>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-                {iconoMsg && (
-                  <div style={{
-                    display: "flex", gap: 8, alignItems: "flex-start", marginTop: 12,
-                    background: iconoMsg.tipo === "ok" ? T.accentBg : T.dangerBg,
-                    border: `1px solid ${iconoMsg.tipo === "ok" ? T.accentBdr : T.danger + "44"}`,
-                    borderRadius: 10, padding: "10px 14px",
-                  }}>
-                    <div style={{ fontSize: 13, color: iconoMsg.tipo === "ok" ? T.accent : T.danger, lineHeight: 1.5 }}>{iconoMsg.texto}</div>
-                  </div>
-                )}
-                <p style={{ fontSize: 11.5, color: T.dim, marginTop: 10, lineHeight: 1.5 }}>{t("ajustes.icono.aviso")}</p>
-              </div>
-            )}
-          </div>
+          <Disclosure icon={<Smartphone />} title={t("ajustes.icono")} subtitle={t("ajustes.icono.sub")} open={iconoAbierto} onToggle={setIconoAbierto}>
+            <div className={styles.iconos} role="radiogroup" aria-label={t("ajustes.icono")}>
+              {ICONOS.map((ic) => {
+                const activo = ic.id === iconoActual;
+                return (
+                  <button key={ic.id} type="button" role="radio" aria-checked={activo} disabled={cambiandoIcono} onClick={() => elegirIcono(ic.id)}
+                    className={[styles.icono, activo && styles.iconoActivo].filter(Boolean).join(" ")}>
+                    <img src={ic.preview} alt="" width={60} height={60} />
+                    <span>{nombreIcono(ic)}</span>
+                    {activo && <Check className={styles.iconoCheck} aria-hidden="true" />}
+                  </button>
+                );
+              })}
+            </div>
+            <div aria-live="polite">
+              {iconoMsg && <Banner tone={iconoMsg.tipo === "ok" ? "success" : "danger"}>{iconoMsg.texto}</Banner>}
+            </div>
+            <p className={styles.ayuda}>{t("ajustes.icono.aviso")}</p>
+          </Disclosure>
         )}
 
-        {/* Contacto con el desarrollador (abajo del todo) */}
-        <p onClick={() => abrirEnlace(URL_PORTFOLIO)}
-          style={{ fontSize: 12.5, color: T.muted, textAlign: "center", lineHeight: 1.6, margin: "24px 6px 6px", cursor: "pointer" }}>
-          {t("ajustes.contacto")}
-        </p>
+        <ListGroup title={t("ajustes.sobre")}>
+          <div className={styles.app}>
+            <img src={logoSrc} alt="" width={56} height={56} className={styles.logo} />
+            <div className={styles.appTextos}>
+              <span className={styles.appNombre}>NutriAI</span>
+              <span className={styles.appSub}>{t("ajustes.por")} l0p3z.26 · {t("ajustes.version")} {VERSION_APP}</span>
+            </div>
+          </div>
+          <ListRow icon={<History />} title={t("ajustes.historial")} subtitle={rango} chevron onClick={() => setVista("historial")} />
+          <ListRow icon={<User />} title={t("ajustes.dev")} subtitle={t("ajustes.dev.sub")} trailing={<ExternalLink className={styles.externo} aria-hidden="true" />} onClick={() => abrirEnlace(URL_PORTFOLIO)} />
+          <ListRow icon={<Code2 />} title={t("ajustes.fuente")} subtitle={t("ajustes.fuente.sub")} trailing={<ExternalLink className={styles.externo} aria-hidden="true" />} onClick={() => abrirEnlace(URL_GITHUB)} />
+          <ListRow icon={<Heart />} title={t("ajustes.donar")} subtitle={t("ajustes.donar.sub")} trailing={<ExternalLink className={styles.externo} aria-hidden="true" />} onClick={() => abrirEnlace(URL_PAYPAL)} />
+        </ListGroup>
+
+        <button type="button" className={styles.contacto} onClick={() => abrirEnlace(URL_PORTFOLIO)}>{t("ajustes.contacto")}</button>
       </div>
     </div>
   );

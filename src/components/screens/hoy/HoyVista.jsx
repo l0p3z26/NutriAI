@@ -6,7 +6,7 @@
 // comida abre su detalle (saciedad y eliminar). "Reiniciar día" está en el menú
 // secundario y pide confirmación.
 import { useState } from "react";
-import { Bell, CircleUser, Info, MoreVertical, RotateCcw, Trash2, Camera, Inbox, Repeat } from "lucide-react";
+import { Bell, CircleUser, Info, MoreVertical, RotateCcw, Camera, Inbox, Repeat } from "lucide-react";
 import { useT, useIdioma } from "../../../lib/i18n.jsx";
 import { calcConsumido } from "../../../lib/nutrition.js";
 import TopBar from "../../ui/TopBar.jsx";
@@ -20,10 +20,9 @@ import EmptyState from "../../ui/EmptyState.jsx";
 import BottomSheet from "../../ui/BottomSheet.jsx";
 import ConfirmDialog from "../../ui/ConfirmDialog.jsx";
 import ListRow from "../../ui/ListRow.jsx";
-import ConfidenceBadge from "../../ui/ConfidenceBadge.jsx";
-import FoodImage from "../../ui/FoodImage.jsx";
 import MealTypeIcon from "../../ui/MealTypeIcon.jsx";
-import SatietyPicker from "../../ui/SatietyPicker.jsx";
+import ComidaFila from "./ComidaFila.jsx";
+import DetalleComida from "./DetalleComida.jsx";
 import styles from "./HoyVista.module.css";
 
 const ORDEN = ["desayuno", "comida", "merienda", "cena", "postre"];
@@ -51,7 +50,6 @@ export default function HoyVista({
     .map((tipo) => ({ tipo, items: comidas.filter((m) => (tipo ? m.mealType === tipo : !ORDEN.includes(m.mealType))) }))
     .filter((g) => g.items.length);
   const detalle = comidas.find((m) => m.id === detalleId) || null;
-  const hora = (iso) => new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 
   return (
     <div className={styles.pagina}>
@@ -113,24 +111,7 @@ export default function HoyVista({
               <ul className={styles.lista}>
                 {g.items.map((m) => (
                   <li key={m.id}>
-                    <button type="button" className={styles.fila} onClick={() => setDetalleId(m.id)}>
-                      <FoodImage size={44} rounded="md" icon={<MealTypeIcon type={m.mealType} />} />
-                      <span className={styles.filaTextos}>
-                        <span className={styles.filaArriba}>
-                          <span className={styles.nombre}>{m.mealName}</span>
-                          <span className={styles.kcal}>{nf.format(r(m.caloriesKcal))} kcal</span>
-                        </span>
-                        <span className={styles.filaAbajo}>
-                          <span>{hora(m.createdAt)}</span>
-                          <span aria-hidden="true">·</span>
-                          <span className={styles.macroTxt}>
-                            <span className={styles.p}>{t("abbr.prot")} {r(m.proteinG)}</span>
-                            <span className={styles.c}>{t("abbr.carb")} {r(m.carbohydratesG)}</span>
-                            <span className={styles.g}>{t("abbr.fat")} {r(m.fatG)}</span>
-                          </span>
-                        </span>
-                      </span>
-                    </button>
+                    <ComidaFila comida={m} onClick={() => setDetalleId(m.id)} />
                   </li>
                 ))}
               </ul>
@@ -144,31 +125,7 @@ export default function HoyVista({
       </div>
 
       {/* Detalle de una comida */}
-      <BottomSheet open={!!detalle} onClose={() => setDetalleId(null)} title={detalle?.mealName}
-        footer={detalle && (
-          <Button variant="ghost" icon={<Trash2 />} className={styles.eliminar} fullWidth
-            onClick={() => { const id = detalle.id; setDetalleId(null); onEliminar?.(id); }}>
-            {t("inicio.eliminar")}
-          </Button>
-        )}>
-        {detalle && (
-          <div className={styles.detalle}>
-            <div className={styles.detalleMeta}>
-              {detalle.mealType && <span className={styles.tipo}><MealTypeIcon type={detalle.mealType} size={16} />{t(`comida.tipo.${detalle.mealType}`)}</span>}
-              <span className={styles.metaHora}>{hora(detalle.createdAt)}</span>
-              <ConfidenceBadge level={detalle.confidence} />
-            </div>
-            <div className={styles.detalleCifras}>
-              <div className={styles.cifraBox}><strong className={styles.kcalGrande}>{nf.format(r(detalle.caloriesKcal))}</strong><span>kcal</span></div>
-              <div className={`${styles.cifraBox} ${styles.p}`}><strong>{r(detalle.proteinG)} g</strong><span>{t("macro.proteina")}</span></div>
-              <div className={`${styles.cifraBox} ${styles.c}`}><strong>{r(detalle.carbohydratesG)} g</strong><span>{t("macro.carbos")}</span></div>
-              <div className={`${styles.cifraBox} ${styles.g}`}><strong>{r(detalle.fatG)} g</strong><span>{t("macro.grasa")}</span></div>
-            </div>
-            {detalle.userNote && <p className={styles.nota}>“{detalle.userNote}”</p>}
-            {onFeedback && <SatietyPicker value={detalle.satiety} onChange={(v) => onFeedback(detalle.id, v)} />}
-          </div>
-        )}
-      </BottomSheet>
+      <DetalleComida comida={detalle} onClose={() => setDetalleId(null)} onEliminar={onEliminar} onFeedback={onFeedback} />
 
       {/* Aviso de estimaciones */}
       <BottomSheet open={info} onClose={() => setInfo(false)} title={t("hoy.sobre_estimacion")}>

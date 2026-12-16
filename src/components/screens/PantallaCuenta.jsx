@@ -1,55 +1,41 @@
+// ═══════════════════════════════════════════════════════
+// PERFIL: objetivo diario, tus datos, accesos y copia de seguridad
+// ═══════════════════════════════════════════════════════
+// La copia de seguridad es una sub-pantalla dentro de Perfil (atrás vuelve a
+// Perfil). Misma lógica que antes: exportarBackup / leerArchivoBackup /
+// restaurarBackup con las mismas categorías.
 import { useState, useRef } from "react";
 import {
-  ChevronLeft, User, Edit3, DatabaseBackup, Download, Upload,
-  CheckCircle2, AlertCircle, ShieldCheck, Check, KeyRound,
+  Pencil, DatabaseBackup, Download, Upload, ShieldCheck, KeyRound, Repeat, Settings, Check, RotateCcw,
 } from "lucide-react";
-import { T, fmt } from "../../theme.js";
 import { useT, useIdioma } from "../../lib/i18n.jsx";
-import Boton from "../ui/Boton.jsx";
-import ListRow, { ListGroup } from "../ui/ListRow.jsx";
-import { Repeat, Settings } from "lucide-react";
+import { useAtras } from "../../lib/back.jsx";
 import {
   exportarBackup, leerArchivoBackup, restaurarBackup,
   CATEGORIAS, seleccionPorDefecto,
 } from "../../lib/backup.js";
-
-function Insignia({ children, tono = T.accent }) {
-  return (
-    <div style={{
-      width: 46, height: 46, borderRadius: 14, flexShrink: 0,
-      background: `linear-gradient(135deg, ${tono}, ${T.carb})`,
-      display: "flex", alignItems: "center", justifyContent: "center",
-      boxShadow: `0 0 28px ${tono}33`,
-    }}>{children}</div>
-  );
-}
-
-function Dato({ etiqueta, valor }) {
-  return (
-    <div style={{ background: T.s2, border: `1px solid ${T.border}`, borderRadius: 10, padding: "9px 12px" }}>
-      <div style={{ fontSize: 11, color: T.muted, marginBottom: 2 }}>{etiqueta}</div>
-      <div style={{ fontSize: 14, color: T.text, fontWeight: 600 }}>{valor}</div>
-    </div>
-  );
-}
-
-function MacroChip({ etiqueta, valor, color, bg }) {
-  return (
-    <div style={{ flex: 1, background: bg, border: `1px solid ${color}33`, borderRadius: 10, padding: "8px 10px", textAlign: "center" }}>
-      <div style={{ fontSize: 16, fontWeight: 700, color }}>{fmt(valor)}g</div>
-      <div style={{ fontSize: 10.5, color: T.muted, marginTop: 1 }}>{etiqueta}</div>
-    </div>
-  );
-}
+import TopBar from "../ui/TopBar.jsx";
+import Card from "../ui/Card.jsx";
+import Button from "../ui/Button.jsx";
+import Banner from "../ui/Banner.jsx";
+import ConfirmDialog from "../ui/ConfirmDialog.jsx";
+import ListRow, { ListGroup } from "../ui/ListRow.jsx";
+import ActionBar, { espacioActionBar } from "../ui/ActionBar.jsx";
+import styles from "./PantallaCuenta.module.css";
 
 export default function PantallaCuenta({ perfil, objetivos, onEditar, onVolver, onDatosImportados, onFrecuentes, onAjustes }) {
   const t = useT();
   const { locale } = useIdioma();
+  const nf = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const [vista, setVista] = useState("perfil");   // "perfil" | "backup"
   const [msg, setMsg] = useState(null);
   const [pendiente, setPendiente] = useState(null);
   const [ocupado, setOcupado] = useState(false);
   const [seleccion, setSeleccion] = useState(seleccionPorDefecto());
   const fileRef = useRef(null);
+
+  // Atrás: desde la copia de seguridad vuelve a Perfil; si no, sigue el mapa de la app.
+  useAtras(() => { if (vista === "backup") { setVista("perfil"); setMsg(null); return true; } return false; });
 
   const alternar = (id) => setSeleccion((s) => ({ ...s, [id]: !s[id] }));
   const algoSeleccionado = Object.values(seleccion).some(Boolean);
@@ -93,159 +79,96 @@ export default function PantallaCuenta({ perfil, objetivos, onEditar, onVolver, 
     ? new Date(pendiente.exportadoEn).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" })
     : null;
 
-  const valSexo = perfil?.sex ? t(`sexo.${perfil.sex}`) : "—";
-  const valAct = perfil?.activityLevel ? t(`act.${perfil.activityLevel}`) : "—";
-  const valObj = perfil?.goal ? t(`obj.${perfil.goal}`) : "—";
-
-  return (
-    <div style={{ minHeight: "100vh", background: T.bg, display: "flex", flexDirection: "column" }}>
-      <div style={{ padding: "20px 20px 4px", display: "flex", alignItems: "center", gap: 12 }}>
-        <button onClick={onVolver} aria-label={t("comun.volver")}
-          style={{ background: T.s2, border: `1px solid ${T.border}`, borderRadius: 8, color: T.muted, cursor: "pointer", padding: "6px 10px" }}>
-          <ChevronLeft size={18} />
-        </button>
-        <h2 style={{ fontFamily: "'Sora',sans-serif", fontSize: 22, fontWeight: 800, color: T.text }}>{t("nav.perfil")}</h2>
-      </div>
-
-      <div style={{ flex: 1, padding: "12px 16px 32px", overflowY: "auto" }}>
-
-        {/* ── Apartado 1: Tu perfil + estadísticas ── */}
-        <div style={{ background: T.surf, border: `1px solid ${T.border}`, borderRadius: T.r, padding: 16, marginBottom: 14 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
-            <Insignia><User size={22} color="#06080F" /></Insignia>
-            <div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: T.text, fontFamily: "'Sora',sans-serif" }}>{t("cuenta.tu_perfil")}</div>
-              <div style={{ fontSize: 12.5, color: T.muted }}>{t("cuenta.tus_datos")}</div>
-            </div>
+  // ── SUB-PANTALLA: COPIA DE SEGURIDAD ─────────────────────────────────────
+  if (vista === "backup") {
+    return (
+      <div className={styles.pagina}>
+        <TopBar title={t("cuenta.backup")} subtitle={t("cuenta.backup_sub")} onBack={() => { setVista("perfil"); setMsg(null); }} />
+        <div className={styles.contenido}>
+          <p className={styles.texto}>{t("cuenta.backup_desc")}</p>
+          <div aria-live="polite">
+            {msg && <Banner tone={msg.tipo === "ok" ? "success" : "danger"} onDismiss={() => setMsg(null)}>{msg.texto}</Banner>}
           </div>
 
-          <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 10 }}>
-            <span style={{ fontFamily: "'Sora',sans-serif", fontSize: 40, fontWeight: 800, color: T.accent, lineHeight: 1 }}>
-              {fmt(objetivos?.caloriesKcal)}
-            </span>
-            <span style={{ fontSize: 14, color: T.muted }}>{t("cuenta.kcal_dia")}</span>
-          </div>
-
-          <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
-            <MacroChip etiqueta={t("macro.proteina")} valor={objetivos?.proteinG}       color={T.prot} bg={T.protBg} />
-            <MacroChip etiqueta={t("macro.carbos")}   valor={objetivos?.carbohydratesG} color={T.carb} bg={T.carbBg} />
-            <MacroChip etiqueta={t("macro.grasa")}    valor={objetivos?.fatG}           color={T.fat}  bg={T.fatBg}  />
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 16 }}>
-            <Dato etiqueta={t("dato.edad")}      valor={`${fmt(perfil?.age)} ${t("cuenta.anos")}`} />
-            <Dato etiqueta={t("dato.sexo")}      valor={valSexo} />
-            <Dato etiqueta={t("dato.altura")}    valor={`${fmt(perfil?.heightCm)} cm`} />
-            <Dato etiqueta={t("dato.peso")}      valor={`${fmt(perfil?.weightKg)} kg`} />
-            <Dato etiqueta={t("dato.actividad")} valor={valAct} />
-            <Dato etiqueta={t("dato.objetivo")}  valor={valObj} />
-          </div>
-
-          <Boton variante="ghost" onClick={onEditar} icono={<Edit3 size={15} />}>{t("cuenta.editar")}</Boton>
-        </div>
-
-        {(onFrecuentes || onAjustes) && (
-          <ListGroup className="nai-cuenta-accesos">
-            {onFrecuentes && <ListRow icon={<Repeat />} title={t("menu.frecuentes")} subtitle={t("menu.frecuentes.sub")} chevron onClick={onFrecuentes} />}
-            {onAjustes && <ListRow icon={<Settings />} title={t("menu.ajustes")} subtitle={t("menu.ajustes.sub")} chevron onClick={onAjustes} />}
-          </ListGroup>
-        )}
-        <div style={{ height: 14 }} />
-
-        {/* ── Apartado 2: Copia de seguridad ── */}
-        <div style={{ background: T.surf, border: `1px solid ${T.border}`, borderRadius: T.r, padding: 16 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
-            <Insignia tono={T.carb}><DatabaseBackup size={22} color="#06080F" /></Insignia>
-            <div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: T.text, fontFamily: "'Sora',sans-serif" }}>{t("cuenta.backup")}</div>
-              <div style={{ fontSize: 12.5, color: T.muted }}>{t("cuenta.backup_sub")}</div>
-            </div>
-          </div>
-
-          <p style={{ fontSize: 13, color: T.muted, lineHeight: 1.6, marginBottom: 14 }}>{t("cuenta.backup_desc")}</p>
-
-          {pendiente && (
-            <div style={{ background: T.warnBg, border: `1px solid ${T.warn}55`, borderRadius: 12, padding: 14, marginBottom: 14 }}>
-              <div style={{ fontSize: 13, color: T.warn, fontWeight: 600, marginBottom: 4 }}>{t("cuenta.restaurar_q")}</div>
-              <div style={{ fontSize: 12.5, color: T.muted, lineHeight: 1.5, marginBottom: 12 }}>
-                {fechaPendiente ? t("cuenta.copia_fecha", { fecha: fechaPendiente }) : ""}{t("cuenta.reemplazo")}
-              </div>
-              <div style={{ display: "flex", gap: 8 }}>
-                <Boton variante="primario" onClick={confirmarImportar}>{t("cuenta.restaurar")}</Boton>
-                <Boton variante="ghost" onClick={() => setPendiente(null)}>{t("cuenta.cancelar")}</Boton>
-              </div>
-            </div>
-          )}
-
-          {msg && (
-            <div style={{
-              display: "flex", gap: 8, alignItems: "flex-start",
-              background: msg.tipo === "ok" ? T.accentBg : T.dangerBg,
-              border: `1px solid ${msg.tipo === "ok" ? T.accentBdr : T.danger + "44"}`,
-              borderRadius: 10, padding: "10px 14px", marginBottom: 14,
-            }}>
-              {msg.tipo === "ok"
-                ? <CheckCircle2 size={16} color={T.accent} style={{ flexShrink: 0, marginTop: 1 }} />
-                : <AlertCircle size={16} color={T.danger} style={{ flexShrink: 0, marginTop: 1 }} />}
-              <div style={{ fontSize: 13, color: msg.tipo === "ok" ? T.accent : T.danger, lineHeight: 1.5 }}>{msg.texto}</div>
-            </div>
-          )}
-
-          {/* Selección de qué exportar (casillas) */}
-          {!pendiente && (
-            <div style={{ marginBottom: 14 }}>
-              <div style={{ fontSize: 12.5, color: T.accent, fontWeight: 700, marginBottom: 8, paddingLeft: 2 }}>{t("cuenta.que_exportar")}</div>
+          <fieldset className={styles.grupo}>
+            <legend className={styles.legend}>{t("cuenta.que_exportar")}</legend>
+            <div className={styles.casillas}>
               {CATEGORIAS.map((cat) => {
                 const activo = !!seleccion[cat.id];
                 return (
-                  <button key={cat.id} onClick={() => alternar(cat.id)}
-                    style={{
-                      width: "100%", display: "flex", alignItems: "center", gap: 12,
-                      background: T.s2, border: `1px solid ${activo ? (cat.sensible ? T.warn + "88" : T.accentBdr) : T.border}`,
-                      borderRadius: 12, padding: "11px 14px", cursor: "pointer", textAlign: "left", marginBottom: 8,
-                    }}>
-                    <div style={{
-                      width: 22, height: 22, borderRadius: 7, flexShrink: 0,
-                      background: activo ? (cat.sensible ? T.warn : T.accent) : "transparent",
-                      border: `1.5px solid ${activo ? (cat.sensible ? T.warn : T.accent) : T.dim}`,
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                    }}>
-                      {activo && <Check size={14} color="#06080F" />}
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: T.text, display: "flex", alignItems: "center", gap: 6 }}>
-                        {cat.sensible && <KeyRound size={13} color={T.warn} />}
-                        {t(`cuenta.cat.${cat.id}`)}
-                      </div>
-                      <div style={{ fontSize: 11.5, color: T.muted, marginTop: 1 }}>{t(`cuenta.cat.${cat.id}.sub`)}</div>
-                    </div>
-                  </button>
+                  <label key={cat.id} className={[styles.casilla, activo && styles.marcada, activo && cat.sensible && styles.sensible].filter(Boolean).join(" ")}>
+                    <input type="checkbox" checked={activo} onChange={() => alternar(cat.id)} className={styles.input} />
+                    <span className={styles.caja} aria-hidden="true">{activo && <Check />}</span>
+                    <span className={styles.casillaTextos}>
+                      <span className={styles.casillaTitulo}>{cat.sensible && <KeyRound className={styles.llave} aria-hidden="true" />}{t(`cuenta.cat.${cat.id}`)}</span>
+                      <span className={styles.casillaSub}>{t(`cuenta.cat.${cat.id}.sub`)}</span>
+                    </span>
+                  </label>
                 );
               })}
-              {seleccion.claves && (
-                <div style={{ display: "flex", gap: 8, alignItems: "flex-start", background: T.warnBg, border: `1px solid ${T.warn}44`, borderRadius: 10, padding: "9px 12px", marginTop: 2 }}>
-                  <AlertCircle size={14} color={T.warn} style={{ flexShrink: 0, marginTop: 2 }} />
-                  <p style={{ fontSize: 11.5, color: T.warn, lineHeight: 1.5 }}>{t("cuenta.cat.claves_aviso")}</p>
-                </div>
-              )}
             </div>
-          )}
+            {seleccion.claves && <Banner tone="warning">{t("cuenta.cat.claves_aviso")}</Banner>}
+          </fieldset>
 
-          <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
-            <Boton variante="primario" onClick={exportar} disabled={ocupado || !algoSeleccionado} icono={<Download size={15} />}>
-              {ocupado ? t("cuenta.exportando") : t("cuenta.exportar")}
-            </Boton>
-            <Boton variante="ghost" onClick={() => fileRef.current?.click()} icono={<Upload size={15} />}>
-              {t("cuenta.importar")}
-            </Boton>
-          </div>
-          <input ref={fileRef} type="file" accept="application/json,.json" onChange={alElegirArchivo} style={{ display: "none" }} />
+          <Button variant="secondary" icon={<Upload />} onClick={() => fileRef.current?.click()}>{t("cuenta.importar")}</Button>
+          <input ref={fileRef} type="file" accept="application/json,.json" onChange={alElegirArchivo} hidden />
 
-          <div style={{ display: "flex", gap: 8, alignItems: "flex-start", background: T.s2, borderRadius: 10, padding: "9px 12px" }}>
-            <ShieldCheck size={14} color={T.muted} style={{ flexShrink: 0, marginTop: 2 }} />
-            <p style={{ fontSize: 11.5, color: T.muted, lineHeight: 1.5 }}>{t("cuenta.privacidad")}</p>
-          </div>
+          <p className={styles.privacidad}><ShieldCheck aria-hidden="true" />{t("cuenta.privacidad")}</p>
+          <div className={espacioActionBar} />
         </div>
+        <ActionBar>
+          <Button size="lg" icon={<Download />} onClick={exportar} loading={ocupado} disabled={ocupado || !algoSeleccionado}>
+            {ocupado ? t("cuenta.exportando") : t("cuenta.exportar")}
+          </Button>
+        </ActionBar>
+        <ConfirmDialog open={!!pendiente} icon={<RotateCcw />} title={t("cuenta.restaurar_q")}
+          message={`${fechaPendiente ? t("cuenta.copia_fecha", { fecha: fechaPendiente }) : ""}${t("cuenta.reemplazo")}`}
+          confirmLabel={t("cuenta.restaurar")} onCancel={() => setPendiente(null)} onConfirm={confirmarImportar} />
+      </div>
+    );
+  }
+
+  // ── PERFIL ───────────────────────────────────────────────────────────────
+  const datos = [
+    { k: "dato.edad",      v: perfil?.age != null ? `${nf.format(perfil.age)} ${t("cuenta.anos")}` : "—" },
+    { k: "dato.sexo",      v: perfil?.sex ? t(`sexo.${perfil.sex}`) : "—" },
+    { k: "dato.altura",    v: perfil?.heightCm != null ? `${nf.format(perfil.heightCm)} cm` : "—" },
+    { k: "dato.peso",      v: perfil?.weightKg != null ? `${nf.format(perfil.weightKg)} kg` : "—" },
+    { k: "dato.actividad", v: perfil?.activityLevel ? t(`act.${perfil.activityLevel}`) : "—" },
+    { k: "dato.objetivo",  v: perfil?.goal ? t(`obj.${perfil.goal}`) : "—" },
+  ];
+  const r = (n) => Math.round(Number(n) || 0);
+
+  return (
+    <div className={styles.pagina}>
+      <TopBar title={t("nav.perfil")} onBack={onVolver} />
+      <div className={styles.contenido}>
+        <Card padding="lg" className={styles.objetivo}>
+          <span className={styles.objetivoTitulo}>{t("perfil.objetivo_diario")}</span>
+          <p className={styles.kcal}><span className={styles.kcalNum}>{nf.format(r(objetivos?.caloriesKcal))}</span> <span className={styles.kcalUd}>{t("cuenta.kcal_dia")}</span></p>
+          <dl className={styles.macros}>
+            <div className={styles.p}><dt>{t("macro.proteina")}</dt><dd>{r(objetivos?.proteinG)} g</dd></div>
+            <div className={styles.c}><dt>{t("macro.carbos")}</dt><dd>{r(objetivos?.carbohydratesG)} g</dd></div>
+            <div className={styles.g}><dt>{t("macro.grasa")}</dt><dd>{r(objetivos?.fatG)} g</dd></div>
+          </dl>
+        </Card>
+
+        <section aria-labelledby="perfil-datos" className={styles.seccion}>
+          <div className={styles.seccionCab}>
+            <h2 id="perfil-datos" className={styles.h2}>{t("cuenta.tu_perfil")}</h2>
+            <Button variant="ghost" icon={<Pencil />} onClick={onEditar}>{t("cuenta.editar")}</Button>
+          </div>
+          <dl className={styles.datos}>
+            {datos.map((d) => <div key={d.k} className={styles.dato}><dt>{t(d.k)}</dt><dd>{d.v}</dd></div>)}
+          </dl>
+        </section>
+
+        <ListGroup>
+          {onFrecuentes && <ListRow icon={<Repeat />} title={t("menu.frecuentes")} subtitle={t("menu.frecuentes.sub")} chevron onClick={onFrecuentes} />}
+          <ListRow icon={<DatabaseBackup />} title={t("cuenta.backup")} subtitle={t("cuenta.backup_sub")} chevron onClick={() => { setMsg(null); setVista("backup"); }} />
+          {onAjustes && <ListRow icon={<Settings />} title={t("menu.ajustes")} subtitle={t("menu.ajustes.sub")} chevron onClick={onAjustes} />}
+        </ListGroup>
+        {msg && <Banner tone={msg.tipo === "ok" ? "success" : "danger"} onDismiss={() => setMsg(null)}>{msg.texto}</Banner>}
       </div>
     </div>
   );

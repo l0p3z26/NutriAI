@@ -1,0 +1,54 @@
+.pagina { display: flex; flex-direction: column; }
+.contenido { display: flex; flex-direction: column; gap: var(--space-6); width: 100%; max-width: var(--content-max); margin: 0 auto; padding: var(--space-2) var(--margin-x) var(--space-8); }
+.texto { color: var(--text-secondary); }
+.etiqueta { font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: var(--weight-semibold); }
+.ayuda { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-tertiary); font-weight: var(--weight-medium); }
+.h2 { font-family: var(--font-display); font-size: var(--type-title-2-size); line-height: var(--type-title-2-line); font-weight: var(--weight-bold); }
+.bloque { display: flex; flex-direction: column; gap: var(--space-3); }
+.tarjeta { background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 0 var(--space-4); }
+
+.opciones { display: flex; flex-direction: column; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; }
+.opcion { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 56px; padding: var(--space-3) var(--space-4); border: 0; background: transparent; color: var(--text-primary); font: inherit; text-align: left; }
+.opcion + .opcion { border-top: 1px solid var(--border-subtle); }
+.opcion:hover { background: var(--surface-2); }
+.opcion svg { width: var(--icon-md); height: var(--icon-md); color: var(--accent); stroke-width: 2; }
+.opcionActiva { font-weight: var(--weight-semibold); }
+
+.versiones { list-style: none; display: flex; flex-direction: column; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; }
+.version + .version { border-top: 1px solid var(--border-subtle); }
+.versionCab { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-3) var(--space-4); border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+.versionCab:hover { background: var(--surface-2); }
+.versionNum { flex-shrink: 0; font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; color: var(--text-secondary); background: var(--surface-3); border-radius: var(--radius-sm); padding: 2px var(--space-2); }
+.versionTitulo { flex: 1; min-width: 0; font-weight: var(--weight-semibold); }
+.nuevo { flex-shrink: 0; font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: var(--weight-bold); color: var(--accent); border: 1px solid var(--accent-border); border-radius: var(--radius-sm); padding: 2px var(--space-2); }
+.flecha { flex-shrink: 0; width: 10px; height: 10px; border-right: 2px solid var(--text-secondary); border-bottom: 2px solid var(--text-secondary); transform: rotate(45deg) translate(-2px, -2px); transition: transform var(--dur-base) var(--ease); }
+.flechaAbierta { transform: rotate(-135deg) translate(-2px, -2px); }
+.versionCuerpo { padding: 0 var(--space-4) var(--space-4); color: var(--text-secondary); white-space: pre-line; }
+
+.horas { list-style: none; display: flex; flex-direction: column; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); }
+.horaFila { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4); }
+.horaFila + .horaFila { border-top: 1px solid var(--border-subtle); }
+.horaIcono { width: 18px; height: 18px; color: var(--text-secondary); stroke-width: 1.75; flex-shrink: 0; }
+.horaTexto { flex: 1; font-family: var(--font-display); font-size: var(--type-title-2-size); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+.quitar { color: var(--text-secondary); }
+.anadir { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.anadirBoton { flex: 1; min-width: 150px; }
+.hora { display: flex; align-items: center; gap: var(--space-1); }
+.horaInput { width: 64px; min-height: var(--touch); text-align: center; background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); color: var(--text-primary); font-family: var(--font-display); font-size: var(--type-title-2-size); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+.horaInput:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.horaInput::placeholder { color: var(--text-tertiary); font-weight: var(--weight-medium); }
+.dosPuntos { font-size: var(--type-title-2-size); font-weight: var(--weight-bold); color: var(--text-secondary); }
+
+.iconos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.icono { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-3); background: var(--surface-2); border: 2px solid var(--border-subtle); border-radius: var(--radius-lg); color: var(--text-secondary); font: inherit; }
+.icono img { border-radius: 15px; }
+.iconoActivo { border-color: var(--accent); color: var(--text-primary); font-weight: var(--weight-semibold); }
+.iconoCheck { position: absolute; top: var(--space-2); right: var(--space-2); width: 20px; height: 20px; padding: 3px; border-radius: var(--radius-full); background: var(--accent); color: var(--on-accent); stroke-width: 3; }
+
+.app { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); border-bottom: 1px solid var(--border-subtle); }
+.logo { border-radius: 14px; flex-shrink: 0; }
+.appTextos { display: flex; flex-direction: column; min-width: 0; }
+.appNombre { font-family: var(--font-display); font-size: var(--type-title-2-size); line-height: var(--type-title-2-line); font-weight: var(--weight-bold); }
+.appSub { font-size: var(--type-label-size); line-height: var(--type-label-line); color: var(--text-secondary); }
+.externo { width: 18px; height: 18px; color: var(--text-tertiary); stroke-width: 1.75; }
+.contacto { align-self: center; min-height: var(--touch); padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; text-align: center; text-decoration: underline; text-underline-offset: 3px; font-size: var(--type-label-size); line-height: var(--type-label-line); color: var(--text-secondary); }

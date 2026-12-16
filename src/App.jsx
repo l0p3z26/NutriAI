@@ -363,9 +363,9 @@ export default function App() {
 
   // Pestañas de la barra inferior (en escritorio, raíl lateral).
   const PESTANAS = ["dashboard", "summary", "analyze", "crear", "chat"];
-  const mostrarNav = !!perfil && ["dashboard", "summary", "analyze", "crear"].includes(pantalla);
+  const mostrarNav = !!perfil && PESTANAS.includes(pantalla);
   // Pantallas ya rediseñadas (ancho completo); el resto mantiene su columna.
-  const REDISENADAS = ["dashboard", "analyze", "clarificacion", "resultado"];
+  const REDISENADAS = ["dashboard", "analyze", "clarificacion", "resultado", "chat", "notificaciones", "summary", "crear", "cuenta", "ajustes", "comidasfijas"];
 
   const guardarBorrador = useCallback(b => { borradorAnalizar.current = b; }, []);
 
@@ -474,7 +474,6 @@ export default function App() {
     if (pantalla === "crear") return (
       <PantallaCrear
         perfil={perfil}
-        onVolver={() => setPantalla("dashboard")}
         onGuardarComida={guardarComida}
       />
     );
