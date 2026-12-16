@@ -1,0 +1,130 @@
+/* ═══════════════════════════════════════════════════════
+   TOKENS DE DISEÑO
+   ═══════════════════════════════════════════════════════
+   Única fuente de colores, tipografía, espacios, radios, sombras y movimiento.
+   Ningún componente nuevo usa valores sueltos: siempre var(--…).
+
+   Contraste (WCAG 2.1, calculado):
+   - text-primary  #EDF2FA: 17,8 bg · 16,5 s1 · 15,1 s2 · 13,5 s3
+   - text-secondary #A7B4CA: 9,6 bg · 8,9 s1 · 8,1 s2 · 7,2 s3
+   - text-tertiary #8C9AB4: 7,1 bg · 6,5 s1 · 6,0 s2 · 5,3 s3   (AA ≥ 4,5)
+   - accent 12,3 · protein 8,6 · carbs 7,2 · fat 13,9 · danger 7,3 · warning 11,5 (sobre bg)
+   - on-accent sobre accent: 12,3
+   - border-strong #5C6E91: 3,9 bg · 3,6 s1 · 3,3 s2 (≥ 3 para controles; no usar sobre s3) */
+
+:root {
+  /* ── Color ─────────────────────────────────────────── */
+  --bg: #06080F;
+  --surface-1: #0D1320;
+  --surface-2: #141C2D;
+  --surface-3: #1C2639;
+  --border-subtle: #1E293D;
+  --border-strong: #5C6E91;
+
+  --text-primary: #EDF2FA;
+  --text-secondary: #A7B4CA;
+  --text-tertiary: #8C9AB4;
+
+  --accent: #1BE5B0;
+  --on-accent: #06080F;
+  --accent-soft: rgb(27 229 176 / 0.12);
+  --accent-border: rgb(27 229 176 / 0.32);
+  --accent-pressed: #15C99A;
+
+  --protein: #FF8A4C;
+  --protein-soft: rgb(255 138 76 / 0.12);
+  --carbs: #9D8DF8;
+  --carbs-soft: rgb(157 141 248 / 0.12);
+  --fat: #FFD166;
+  --fat-soft: rgb(255 209 102 / 0.12);
+
+  --danger: #FF6B81;
+  --danger-soft: rgb(255 107 129 / 0.12);
+  --danger-border: rgb(255 107 129 / 0.36);
+  --on-danger: #06080F;
+  --warning: #FFB703;
+  --warning-soft: rgb(255 183 3 / 0.12);
+  --warning-border: rgb(255 183 3 / 0.36);
+
+  --scrim: rgb(3 5 10 / 0.72);
+  --track: #1E293D;              /* fondo de barras y anillos */
+  --focus-ring: #1BE5B0;
+
+  /* ── Tipografía ────────────────────────────────────── */
+  --font-display: "Sora", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* tamaño / interlineado (rem; 1rem = 16px y crece con la letra del sistema) */
+  --type-display-size: 3rem;        --type-display-line: 3.25rem;     /* 48/52 Sora 800 */
+  --type-title-1-size: 1.625rem;    --type-title-1-line: 2rem;        /* 26/32 Sora 700 */
+  --type-title-2-size: 1.1875rem;   --type-title-2-line: 1.625rem;    /* 19/26 Sora 700 */
+  --type-body-size: 1rem;           --type-body-line: 1.5rem;         /* 16/24 */
+  --type-label-size: 0.875rem;      --type-label-line: 1.25rem;       /* 14/20 600 */
+  --type-caption-size: 0.75rem;     --type-caption-line: 1rem;        /* 12/16 500 (mínimo) */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-black: 800;
+
+  /* ── Espacios (escala 4) ───────────────────────────── */
+  --space-1: 0.25rem;   /* 4 */
+  --space-2: 0.5rem;    /* 8 */
+  --space-3: 0.75rem;   /* 12 */
+  --space-4: 1rem;      /* 16 */
+  --space-5: 1.25rem;   /* 20 */
+  --space-6: 1.5rem;    /* 24 */
+  --space-8: 2rem;      /* 32 */
+  --space-12: 3rem;     /* 48 */
+  --margin-x: var(--space-4);   /* margen lateral de pantalla */
+
+  /* ── Radios ────────────────────────────────────────── */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  /* ── Sombras (solo hojas, menús y botón flotante) ──── */
+  --shadow-sheet: 0 -8px 32px rgb(0 0 0 / 0.5);
+  --shadow-menu: 0 12px 32px rgb(0 0 0 / 0.55);
+  --shadow-fab: 0 8px 24px rgb(27 229 176 / 0.28), 0 2px 8px rgb(0 0 0 / 0.5);
+
+  /* ── Tamaños ───────────────────────────────────────── */
+  --touch: 48px;            /* zona táctil mínima */
+  --control-md: 48px;
+  --control-lg: 56px;
+  --topbar-h: 56px;
+  --bottomnav-h: 64px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --content-max: 600px;     /* ancho de lectura en pantallas grandes */
+
+  /* ── Movimiento ────────────────────────────────────── */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 280ms;
+
+  /* ── Zonas seguras ─────────────────────────────────── */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* ── Capas ─────────────────────────────────────────── */
+  --z-nav: 100;
+  --z-sheet: 400;
+  --z-dialog: 500;
+  --z-toast: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+}

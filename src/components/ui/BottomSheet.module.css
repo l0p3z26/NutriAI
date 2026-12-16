@@ -1,0 +1,40 @@
+.root { position: fixed; inset: 0; z-index: var(--z-sheet); display: flex; align-items: flex-end; justify-content: center; }
+.scrim { position: absolute; inset: 0; background: var(--scrim); animation: fade var(--dur-base) var(--ease); }
+.panel {
+  position: relative;
+  display: flex; flex-direction: column;
+  width: 100%; max-width: var(--content-max);
+  max-height: calc(100dvh - var(--safe-top) - var(--space-8));
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-bottom: 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: var(--shadow-sheet);
+  padding-bottom: var(--safe-bottom);
+  animation: up var(--dur-slow) var(--ease);
+}
+.panel:focus { outline: none; }
+.handle { width: 36px; height: 4px; margin: var(--space-2) auto 0; border-radius: var(--radius-full); background: var(--border-strong); flex-shrink: 0; }
+.header { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-2) 0 var(--space-5); min-height: var(--touch); }
+.title {
+  flex: 1; min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--type-title-2-size); line-height: var(--type-title-2-line);
+  font-weight: var(--weight-bold);
+}
+.close { margin-left: auto; }
+.body { overflow-y: auto; overscroll-behavior: contain; padding: var(--space-3) var(--space-5) var(--space-5); }
+.footer {
+  display: flex; flex-direction: column; gap: var(--space-2);
+  padding: var(--space-3) var(--space-5) var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+@keyframes up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (min-width: 900px) {
+  .root { align-items: center; padding: var(--space-8); }
+  .panel { border-radius: var(--radius-xl); border-bottom: 1px solid var(--border-subtle); max-height: 80dvh; padding-bottom: 0; animation: pop var(--dur-base) var(--ease); }
+  .handle { display: none; }
+}
+@keyframes pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }

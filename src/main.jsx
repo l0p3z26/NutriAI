@@ -1,15 +1,21 @@
-import { StrictMode } from "react";
+import { StrictMode, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import { IdiomaProvider } from "./lib/i18n.jsx";
+import "./styles/tokens.css";
+import "./styles/base.css";
 import "./index.css";
+
+// Catálogo de componentes (solo en desarrollo): #componentes o #boceto-hoy
+const Catalogo = import.meta.env.DEV && /^#(componentes|boceto)/.test(location.hash)
+  ? lazy(() => import("./dev/Catalogo.jsx")) : null;
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <ErrorBoundary>
       <IdiomaProvider>
-        <App />
+        {Catalogo ? <Suspense fallback={null}><Catalogo /></Suspense> : <App />}
       </IdiomaProvider>
     </ErrorBoundary>
   </StrictMode>

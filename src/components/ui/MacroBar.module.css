@@ -1,0 +1,16 @@
+.macro { --c: var(--protein); display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.protein { --c: var(--protein); }
+.carbs { --c: var(--carbs); }
+.fat { --c: var(--fat); }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.label { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: var(--weight-semibold); }
+.dot { width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--c); flex-shrink: 0; }
+.values { font-variant-numeric: tabular-nums; font-size: var(--type-label-size); line-height: var(--type-label-line); }
+.values strong { font-weight: var(--weight-bold); color: var(--text-primary); }
+.target { color: var(--text-secondary); }
+.track { height: 8px; border-radius: var(--radius-full); background: var(--track); overflow: hidden; }
+.fill { display: block; height: 100%; border-radius: inherit; background: var(--c); transition: width var(--dur-slow) var(--ease); }
+.over { background: repeating-linear-gradient(-45deg, var(--c) 0 6px, var(--warning) 6px 12px); }
+.detail { font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: var(--weight-medium); color: var(--text-secondary); }
+.compact .track { height: 6px; }
+.compact { gap: var(--space-1); }

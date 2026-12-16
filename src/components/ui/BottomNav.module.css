@@ -1,0 +1,67 @@
+.nav {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  z-index: var(--z-nav);
+  padding-bottom: var(--safe-bottom);
+  background: rgb(13 19 32 / 0.92);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border-subtle);
+}
+.list { list-style: none; display: flex; max-width: var(--content-max); margin: 0 auto; padding: 0 var(--space-1); }
+.li { flex: 1 1 0; min-width: 0; display: flex; }
+.item {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: var(--bottomnav-h);
+  padding: var(--space-2) 2px;
+  border: 0; background: transparent;
+  color: var(--text-secondary);
+  transition: color var(--dur-fast) var(--ease);
+}
+.iconWrap {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 56px; height: 32px;
+  border-radius: var(--radius-full);
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.iconWrap svg { width: var(--icon-lg); height: var(--icon-lg); }
+.label {
+  max-width: 100%;
+  font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: var(--weight-semibold);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.active { color: var(--text-primary); }
+.active .iconWrap { background: var(--accent-soft); color: var(--accent); }
+
+/* Analizar: botón central destacado */
+.primary .iconWrap {
+  width: 52px; height: 52px; margin-top: -18px;
+  background: var(--accent); color: var(--on-accent);
+  box-shadow: var(--shadow-fab);
+}
+.primary { color: var(--text-primary); }
+.primary.active .iconWrap { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-fab); }
+
+.badge {
+  position: absolute; top: 2px; right: 12px;
+  width: 9px; height: 9px;
+  border-radius: var(--radius-full);
+  background: var(--danger);
+  box-shadow: 0 0 0 2px var(--surface-1);
+}
+
+/* Escritorio: raíl lateral */
+@media (min-width: 900px) {
+  .nav {
+    top: 0; right: auto; width: 96px;
+    padding: calc(var(--safe-top) + var(--space-6)) 0 var(--space-6);
+    border-top: 0; border-right: 1px solid var(--border-subtle);
+    background: var(--surface-1);
+  }
+  .list { flex-direction: column; gap: var(--space-2); height: 100%; padding: 0 var(--space-2); }
+  .li { flex: 0 0 auto; }
+  .item { min-height: 72px; }
+  .primary .iconWrap { margin-top: 0; }
+  .li:has(.primary) { order: -1; margin-bottom: var(--space-4); }
+}

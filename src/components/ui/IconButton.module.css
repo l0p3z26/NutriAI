@@ -1,0 +1,29 @@
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch);
+  height: var(--touch);
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-primary);
+  transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.btn:active:not(:disabled) { transform: scale(0.94); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.ghost:hover:not(:disabled) { background: var(--surface-2); }
+.filled { background: var(--surface-2); border-color: var(--border-subtle); }
+.filled:hover:not(:disabled) { background: var(--surface-3); }
+.icon { display: inline-flex; }
+.icon svg { width: var(--icon-lg); height: var(--icon-lg); }
+.badge {
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 10px; height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--danger);
+  box-shadow: 0 0 0 2px var(--bg);
+}
