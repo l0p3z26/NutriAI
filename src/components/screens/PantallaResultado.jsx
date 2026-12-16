@@ -28,15 +28,22 @@ export default function PantallaResultado({ analisis: a, datosImagen, onReanaliz
     setErrorRe(null);
   };
 
+  // Aplica la edición en curso (nombre/cantidad) sobre una lista de alimentos.
+  const conEdicion = (lista) => lista.map((f, i) => i === editandoIdx ? {
+    ...f,
+    name: editNombre.trim() || f.name,
+    estimated_amount: editCantidad.trim() || f.estimated_amount,
+  } : f);
+
   const confirmarEdicion = () => {
     if (editandoIdx === null) return;
-    setAlimentos(prev => prev.map((f, i) => i === editandoIdx ? {
-      ...f,
-      name: editNombre.trim() || f.name,
-      estimated_amount: editCantidad.trim() || f.estimated_amount,
-    } : f));
+    setAlimentos(prev => conEdicion(prev));
     setEditandoIdx(null);
   };
+
+  // Guardar nunca descarta lo corregido: se guarda la lista de alimentos tal
+  // como está en pantalla (incluida una edición abierta sin confirmar).
+  const guardar = () => onGuardar(editandoIdx === null ? alimentos : conEdicion(alimentos));
 
   const eliminarAlimento = (i) => {
     setAlimentos(prev => prev.filter((_, idx) => idx !== i));
@@ -44,7 +51,8 @@ export default function PantallaResultado({ analisis: a, datosImagen, onReanaliz
   };
 
   const reanalizar = async () => {
-    if (!datosImagen?.b64) return;
+    // Con foto se reanaliza la imagen; en el análisis por texto, la descripción.
+    if (!datosImagen?.b64 && !datosImagen?.notaOriginal) return;
     setReanalizando(true); setErrorRe(null);
     try {
       const listaCorregida = alimentos
@@ -56,7 +64,7 @@ export default function PantallaResultado({ analisis: a, datosImagen, onReanaliz
       ].filter(Boolean).join(". ");
 
       const res = await analizarIA(
-        datosImagen.b64, datosImagen.mime,
+        datosImagen.b64 ?? null, datosImagen.mime ?? null,
         notaCombinada,
         datosImagen.macrosUsuario ?? null
       );
@@ -120,7 +128,7 @@ export default function PantallaResultado({ analisis: a, datosImagen, onReanaliz
           </div>
         </Tarjeta>
 
-        {(a.fiberG || a.sugarG || a.sodiumMg) && (
+        {Boolean(a.fiberG || a.sugarG || a.sodiumMg) && (
           <Tarjeta sx={{ marginBottom: 12 }}>
             <div style={{ fontSize: 12, color: T.muted, fontWeight: 700, textTransform: "uppercase", letterSpacing: .8, marginBottom: 10 }}>{t("resultado.info_extra")}</div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -263,7 +271,7 @@ export default function PantallaResultado({ analisis: a, datosImagen, onReanaliz
         )}
 
         <div style={{ display: "flex", gap: 10, marginBottom: 20 }}>
-          <Boton onClick={onGuardar} sx={{ flex: 2 }} icono={<Plus size={15} />}>{t("resultado.guardar")}</Boton>
+          <Boton onClick={guardar} sx={{ flex: 2 }} icono={<Plus size={15} />}>{t("resultado.guardar")}</Boton>
           <Boton onClick={onNuevaComida} variante="ghost" sx={{ flex: 1 }}>{t("resultado.nueva")}</Boton>
         </div>
       </div>

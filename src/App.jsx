@@ -61,6 +61,9 @@ export default function App() {
   const [chatConvId, setChatConvId] = useState(null);   // conversación a abrir al entrar al chat
   // A qué pantalla volver desde el Resultado: "analyze" (foto/texto) — Crear ya no pasa por aquí.
   const [origenResultado, setOrigenResultado] = useState("analyze");
+  // Borrador del formulario de Analizar (foto, nota, tipo, macros…): se conserva
+  // al volver desde Resultado/Aclaración y se descarta al salir del flujo.
+  const borradorAnalizar = useRef(null);
   // Web/APK: ¿hay clave de Gemini configurada? En Electron siempre true.
   const [claveOk, setClaveOk] = useState(!esWeb);
   // La pantalla de conexión se reutiliza como ajustes (cabecera compacta,
@@ -282,17 +285,43 @@ export default function App() {
     setAnalisis(null); setTipoComida(null); setPantalla("dashboard");
   };
 
+  // Aviso con "Deshacer" tras borrar: { texto, quitadas } (comidas a reponer).
+  const [deshacer, setDeshacer] = useState(null);
+  useEffect(() => {
+    if (!deshacer) return;
+    const id = setTimeout(() => setDeshacer(null), 6000);
+    return () => clearTimeout(id);
+  }, [deshacer]);
+
+  const porFecha = (a, b) => new Date(a.createdAt) - new Date(b.createdAt);
+
+  // Repone las comidas borradas, tal como estaban guardadas.
+  const deshacerBorrado = async () => {
+    const quitadas = deshacer?.quitadas ?? [];
+    setDeshacer(null);
+    if (!quitadas.length) return;
+    const todas = (await sg(KEYS.COMIDAS)) ?? [];
+    const ids = new Set(todas.map(m => m.id));
+    const repuestas = [...todas, ...quitadas.filter(m => !ids.has(m.id))].sort(porFecha);
+    await ss(KEYS.COMIDAS, repuestas);
+    setComidas(repuestas.filter(m => new Date(m.createdAt).toDateString() === hoy()));
+  };
+
   const eliminarComida = async id => {
     const nuevas = comidas.filter(m => m.id !== id);
     setComidas(nuevas);
     const todas = (await sg(KEYS.COMIDAS)) ?? [];
     await ss(KEYS.COMIDAS, todas.filter(m => m.id !== id));
+    const quitadas = todas.filter(m => m.id === id);
+    if (quitadas.length) setDeshacer({ texto: traducir("deshacer.comida"), quitadas });
   };
 
   const reiniciarDia = async () => {
     const todas = (await sg(KEYS.COMIDAS)) ?? [];
     await ss(KEYS.COMIDAS, todas.filter(m => new Date(m.createdAt).toDateString() !== hoy()));
     setComidas([]);
+    const quitadas = todas.filter(m => new Date(m.createdAt).toDateString() === hoy());
+    if (quitadas.length) setDeshacer({ texto: traducir("deshacer.dia"), quitadas });
   };
 
   // Guarda la valoración de saciedad de una comida (hoy en memoria + histórico persistido)
@@ -302,8 +331,13 @@ export default function App() {
     await ss(KEYS.COMIDAS, todas.map(m => m.id === id ? { ...m, satiety: valor } : m));
   };
 
+  // Fuera del flujo Analizar → Aclaración → Resultado el borrador se descarta.
+  useEffect(() => {
+    if (!["analyze", "resultado", "clarificacion"].includes(pantalla)) borradorAnalizar.current = null;
+  }, [pantalla]);
+
   const navegar = s => {
-    if (s === "analyze") { setAnalisis(null); setDatosImagen(null); setTipoComida(null); }
+    if (s === "analyze") { setAnalisis(null); setDatosImagen(null); setTipoComida(null); borradorAnalizar.current = null; }
     setPantalla(s);
   };
 
@@ -390,6 +424,8 @@ export default function App() {
     if (pantalla === "analyze") return (
       <PantallaAnalizar
         perfil={perfil}
+        borrador={borradorAnalizar.current}
+        onBorrador={b => { borradorAnalizar.current = b; }}
         onVolver={() => setPantalla("dashboard")}
         onResultado={(res, b64, mime, nota, macros, tipo) => {
           setAnalisis(res);
@@ -418,7 +454,7 @@ export default function App() {
       <PantallaClarificacion
         analisisInicial={analisis}
         datosImagen={datosImagen}
-        onResultado={res => { setAnalisis(res); setDatosImagen(null); setPantalla("resultado"); }}
+        onResultado={(res, datos) => { setAnalisis(res); if (datos) setDatosImagen(datos); setPantalla("resultado"); }}
         onVolver={() => setPantalla("analyze")}
       />
     );
@@ -427,8 +463,8 @@ export default function App() {
         analisis={analisis}
         datosImagen={datosImagen}
         onReanalizar={nuevoAnalisis => setAnalisis(nuevoAnalisis)}
-        onGuardar={() => guardarComida(analisis)}
-        onNuevaComida={() => { setDatosImagen(null); setPantalla(origenResultado); }}
+        onGuardar={alimentos => guardarComida(alimentos ? { ...analisis, detectedFoods: alimentos } : analisis)}
+        onNuevaComida={() => { setDatosImagen(null); borradorAnalizar.current = null; setPantalla(origenResultado); }}
         onVolver={() => setPantalla(origenResultado)}
       />
     );
@@ -465,6 +501,22 @@ export default function App() {
           {renderPantalla()}
         </Suspense>
         {mostrarNav && <NavInferior pantalla={pantalla} setPantalla={navegar} />}
+        {/* Aviso con "Deshacer" tras borrar una comida o reiniciar el día */}
+        <div role="status" aria-live="polite" style={{
+          position: "fixed", left: "50%", transform: "translateX(-50%)", zIndex: 250,
+          bottom: "calc(84px + env(safe-area-inset-bottom, 0px))",
+          width: "calc(100% - 32px)", maxWidth: 398, pointerEvents: deshacer ? "auto" : "none",
+        }}>
+          {deshacer && (
+            <div style={{ background: T.s3, border: `1px solid ${T.border}`, borderRadius: 12, padding: "6px 6px 6px 16px", display: "flex", alignItems: "center", gap: 12, boxShadow: "0 8px 24px rgba(0,0,0,.45)" }}>
+              <div style={{ flex: 1, minWidth: 0, fontSize: 14, color: T.text }}>{deshacer.texto}</div>
+              <button onClick={deshacerBorrado}
+                style={{ flexShrink: 0, minHeight: 44, background: "none", border: "none", color: T.accent, fontSize: 14, fontWeight: 700, cursor: "pointer", padding: "0 12px", fontFamily: "inherit" }}>
+                {traducir("comun.deshacer")}
+              </button>
+            </div>
+          )}
+        </div>
         <Suspense fallback={null}>
           <MenuLateral
             abierto={menuAbierto}

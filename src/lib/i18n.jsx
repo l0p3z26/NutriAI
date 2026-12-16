@@ -734,6 +734,10 @@ export const STRINGS = {
   "error.reiniciar":       { es: "Reiniciar aplicación", en: "Restart app", fr: "Redémarrer l'application", it: "Riavvia l'app", pt: "Reiniciar aplicação" },
 
   // ── Comunes ──
+  "comun.deshacer":        { es: "Deshacer", en: "Undo", fr: "Annuler", it: "Annulla", pt: "Desfazer" },
+  "deshacer.comida":       { es: "Comida eliminada", en: "Meal deleted", fr: "Repas supprimé", it: "Pasto eliminato", pt: "Refeição eliminada" },
+  "deshacer.dia":          { es: "Día reiniciado", en: "Day reset", fr: "Journée réinitialisée", it: "Giornata reimpostata", pt: "Dia reiniciado" },
+  "registro.importar_q":   { es: "¿Importar este archivo?", en: "Import this file?", fr: "Importer ce fichier ?", it: "Importare questo file?", pt: "Importar este ficheiro?" },
   "comun.volver":          { es: "Volver", en: "Back", fr: "Retour", it: "Indietro", pt: "Voltar" },
 };
 

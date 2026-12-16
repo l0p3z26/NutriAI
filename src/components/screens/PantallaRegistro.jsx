@@ -10,6 +10,7 @@ import Tarjeta from "../ui/Tarjeta.jsx";
 import Barra from "../ui/Barra.jsx";
 import BadgeConfianza from "../ui/BadgeConfianza.jsx";
 import FeedbackSaciedad from "../ui/FeedbackSaciedad.jsx";
+import Boton from "../ui/Boton.jsx";
 
 export default function PantallaRegistro({ comidas, objetivos, onEliminar, onFeedback }) {
   const t = useT();
@@ -18,6 +19,7 @@ export default function PantallaRegistro({ comidas, objetivos, onEliminar, onFee
 
   const [importError, setImportError] = useState(null);
   const [importOk, setImportOk]    = useState(false);
+  const [pendiente, setPendiente]  = useState(null);   // datos leídos, a la espera de confirmar
   const importRef = useRef(null);
 
   const exportar = () => {
@@ -45,6 +47,18 @@ export default function PantallaRegistro({ comidas, objetivos, onEliminar, onFee
       const datos = JSON.parse(texto);
       if (!datos.perfil || !datos.objetivos)
         throw new Error(t("registro.err_perfil"));
+      // Antes de sobrescribir los datos actuales se pide confirmación.
+      setPendiente(datos);
+    } catch (e) {
+      setImportError(e.message || t("registro.err_invalido"));
+    }
+  };
+
+  const confirmarImportar = async () => {
+    const datos = pendiente;
+    setPendiente(null);
+    if (!datos) return;
+    try {
       await ss(KEYS.PERFIL,   datos.perfil);
       await ss(KEYS.OBJETIVOS, datos.objetivos);
       await ss(KEYS.COMIDAS,  datos.comidas ?? []);
@@ -80,6 +94,16 @@ export default function PantallaRegistro({ comidas, objetivos, onEliminar, onFee
       </div>
 
       <div style={{ padding: "14px 14px 0" }}>
+        {pendiente && (
+          <div style={{ background: T.warnBg, border: `1px solid ${T.warn}55`, borderRadius: 12, padding: 14, marginBottom: 12 }}>
+            <div style={{ fontSize: 13, color: T.warn, fontWeight: 600, marginBottom: 4 }}>{t("registro.importar_q")}</div>
+            <div style={{ fontSize: 12.5, color: T.muted, lineHeight: 1.5, marginBottom: 12 }}>{t("cuenta.reemplazo")}</div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <Boton variante="primario" onClick={confirmarImportar}>{t("registro.importar")}</Boton>
+              <Boton variante="ghost" onClick={() => setPendiente(null)}>{t("cuenta.cancelar")}</Boton>
+            </div>
+          </div>
+        )}
         {importOk && (
           <div style={{ background: T.accentBg, border: `1px solid ${T.accentBdr}`, borderRadius: 10, padding: "10px 14px", marginBottom: 12, display: "flex", gap: 8 }}>
             <CheckCircle size={15} color={T.accent} style={{ flexShrink: 0 }} />

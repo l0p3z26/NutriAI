@@ -43,13 +43,24 @@ export default function PantallaClarificacion({ analisisInicial, datosImagen, on
       ].filter(Boolean).join(". ");
 
       const res = await analizarIA(b64, mime, notaCombinada, macrosFinal);
-      onResultado(res);
+      // Se pasan los datos del análisis (con la aclaración) para que Resultado
+      // pueda volver a reanalizar con correcciones.
+      onResultado(res, {
+        b64, mime,
+        notaOriginal: [notaOriginal, clarificacion.trim()].filter(Boolean).join(". "),
+        macrosUsuario: macrosFinal,
+      });
     } catch (e) {
       setError(e.message || t("clarif.err"));
     } finally {
       setCargando(false);
     }
   };
+
+  // Se puede reanalizar con una aclaración escrita o con algún macro indicado.
+  const hayMacros = sabeCalorias === true &&
+    [caloriasInput, proteinasInput, carbosInput, grasasInput].some(v => v !== "");
+  const puedeReanalizar = (clarificacion.trim() !== "" || hayMacros) && !cargando;
 
   const usarEstimacionActual = () => onResultado(analisisInicial);
 
@@ -166,7 +177,7 @@ export default function PantallaClarificacion({ analisisInicial, datosImagen, on
 
         <Boton
           onClick={reanalizar}
-          disabled={!clarificacion.trim() || cargando}
+          disabled={!puedeReanalizar}
           icono={cargando ? null : <Zap size={15} />}
           sx={{ marginBottom: 10 }}>
           {cargando ? (

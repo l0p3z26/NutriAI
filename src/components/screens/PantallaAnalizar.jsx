@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Camera, ChevronLeft, AlertCircle, Upload, X, Zap } from "lucide-react";
 import { T } from "../../theme.js";
 import { useT } from "../../lib/i18n.jsx";
@@ -8,22 +8,31 @@ import { TIPOS_COMIDA } from "../../lib/comidasFijas.js";
 import Boton from "../ui/Boton.jsx";
 import PreguntaCalorias from "../ui/PreguntaCalorias.jsx";
 
-export default function PantallaAnalizar({ onVolver, onResultado, onClarificacion }) {
+// `borrador` / `onBorrador`: el formulario se guarda en App para recuperarlo al
+// volver desde Resultado o Aclaración (foto, nota, tipo de comida y macros).
+export default function PantallaAnalizar({ borrador, onBorrador, onVolver, onResultado, onClarificacion }) {
   const t = useT();
-  const [modo, setModo] = useState("foto");             // "foto" | "texto"
-  const [tipo, setTipo] = useState(null);               // desayuno/comida/merienda/cena/postre
-  const [prevista, setPrevista] = useState(null);
-  const [b64, setB64] = useState(null);
-  const [mime, setMime] = useState(null);
-  const [nota, setNota] = useState("");
-  const [descripcion, setDescripcion] = useState("");   // modo texto
+  const b = borrador ?? {};
+  const [modo, setModo] = useState(b.modo ?? "foto");          // "foto" | "texto"
+  const [tipo, setTipo] = useState(b.tipo ?? null);            // desayuno/comida/merienda/cena/postre
+  const [prevista, setPrevista] = useState(b.prevista ?? null);
+  const [b64, setB64] = useState(b.b64 ?? null);
+  const [mime, setMime] = useState(b.mime ?? null);
+  const [nota, setNota] = useState(b.nota ?? "");
+  const [descripcion, setDescripcion] = useState(b.descripcion ?? "");   // modo texto
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState(null);
-  const [sabeCalorias, setSabeCalorias] = useState(null);
-  const [caloriasInput, setCaloriasInput] = useState("");
-  const [proteinasInput, setProteinasInput] = useState("");
-  const [carbosInput, setCarbosInput] = useState("");
-  const [grasasInput, setGrasasInput] = useState("");
+  const [sabeCalorias, setSabeCalorias] = useState(b.sabeCalorias ?? null);
+  const [caloriasInput, setCaloriasInput] = useState(b.caloriasInput ?? "");
+  const [proteinasInput, setProteinasInput] = useState(b.proteinasInput ?? "");
+  const [carbosInput, setCarbosInput] = useState(b.carbosInput ?? "");
+  const [grasasInput, setGrasasInput] = useState(b.grasasInput ?? "");
+
+  useEffect(() => {
+    onBorrador?.({ modo, tipo, prevista, b64, mime, nota, descripcion, sabeCalorias,
+      caloriasInput, proteinasInput, carbosInput, grasasInput });
+  }, [onBorrador, modo, tipo, prevista, b64, mime, nota, descripcion, sabeCalorias,
+      caloriasInput, proteinasInput, carbosInput, grasasInput]);
   const galeriaRef = useRef(null);
   const camaraRef = useRef(null);
 

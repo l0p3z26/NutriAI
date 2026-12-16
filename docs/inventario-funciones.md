@@ -424,6 +424,22 @@ Atrás: conversación → lista; lista → `dashboard`.
 | 8 | Sí. `(a.fiberG \|\| a.sugarG \|\| a.sodiumMg) &&` pinta `0` si los tres son `0`. | `PantallaResultado.jsx:123` |
 | 9 | Sí. Registro importa sin confirmación y recarga; Perfil sí confirma. | `PantallaRegistro.jsx:40` |
 
+### Estado tras la fase 1 (commit «Fase 1: arreglo de los 9 fallos…»)
+
+Los 9 están corregidos y comprobados en el navegador con datos inventados. Lo que cambia respecto a lo descrito arriba:
+
+1. **Resultado → Guardar** guarda la lista de alimentos tal como está en pantalla, incluida una edición abierta sin confirmar. Las calorías y macros no se recalculan (para eso sigue estando «Reanalizar con estas correcciones»).
+2. **Reanalizar en modo texto** funciona: manda la descripción original y la corrección, sin imagen.
+3. **Tras la Aclaración**, Resultado recibe la foto, la nota (con la aclaración añadida) y los macros indicados, y puede volver a reanalizar. «Usar estimación actual» conserva los datos de antes.
+4. **Borrar una comida** (Hoy y Registro) y **Reiniciar día** muestran durante 6 s un aviso con «Deshacer», que repone las comidas tal como estaban guardadas (con su saciedad, tipo, etc.).
+5. **«objetivo»** de las tarjetas de macros de Hoy usa `registro.objetivo_suf` (5 idiomas).
+6. **Aclaración**: el botón de reanalizar se activa con texto **o** con algún macro indicado.
+7. **Analizar** conserva foto, nota, descripción, tipo de comida y macros al volver desde Resultado o Aclaración. Al entrar desde la barra, tras guardar, con «Nueva comida» o al salir a otra pantalla, empieza vacío como antes.
+8. Con fibra, azúcar y sodio a 0 ya no aparece un «0» suelto.
+9. **Registro → Importar** valida el archivo y pide confirmación («¿Importar este archivo?» + Importar/Cancelar) antes de sobrescribir. Los botones y los archivos son los mismos.
+
+Textos nuevos: `comun.deshacer`, `deshacer.comida`, `deshacer.dia`, `registro.importar_q` (5 idiomas).
+
 ### Otros (no los arreglo sin tu permiso; algunos se resuelven solos al aplicar las reglas de i18n o accesibilidad)
 
 - **Textos escritos a mano**: "P (g)", "C (g)", "G (g)" en Comidas frecuentes; "DD", "MM", "AAAA", "HH", "MM" como placeholder y `aria-label`; nombres de icono "Clásico" y "Hoja" (`appIcon.js`); errores de `comprimirImagen` en español fijo (`image.js`); "por l0p3z.26" y "NutriAI" (nombres propios, se pueden quedar). Los resolveré con claves nuevas en los 5 idiomas, sin cambiar comportamiento.
