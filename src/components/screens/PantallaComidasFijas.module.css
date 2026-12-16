@@ -18,9 +18,9 @@
 .iaTitulo { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: var(--weight-semibold); }
 .iaTitulo svg { width: 18px; height: 18px; color: var(--accent); stroke-width: 1.75; flex-shrink: 0; }
 .iaTexto label { font-weight: var(--weight-regular); color: var(--text-secondary); }
-.dos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--space-2); }
 .fotoMarco { position: relative; }
 .foto { width: 100%; max-height: 160px; object-fit: cover; border-radius: var(--radius-md); }
 .quitarFoto { position: absolute; top: var(--space-2); right: var(--space-2); background: var(--scrim) !important; border-color: transparent !important; }
 .cuatro { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-.pie { display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-2); }
+.pie { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-2); }

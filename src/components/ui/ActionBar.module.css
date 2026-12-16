@@ -5,7 +5,7 @@
   background: var(--bg);
   border-top: 1px solid var(--border-subtle);
 }
-.bar > * { flex: 1; }
+.bar > * { flex: 1 1 0; min-width: 0; }
 .withNav { bottom: calc(var(--bottomnav-h) + var(--safe-bottom)); padding-bottom: var(--space-3); }
 .espacio { height: calc(var(--control-lg) + var(--space-8)); flex-shrink: 0; }
 @media (min-width: 900px) {

@@ -491,3 +491,7 @@ Comprobado en navegador (360×800, IA simulada) con cuatro recorridos automátic
 Pendiente de tu respuesta (no lo he cambiado):
 - **Hora de las notificaciones**: el encargo habla de «selector de hora», pero el código dice a propósito que la hora se escribe («no con reloj»). Lo he dejado escrito.
 - **Atrás de Android en el perfil por pasos**: hoy sale del perfil desde cualquier paso (la flecha de la pantalla sí retrocede un paso). Lo he dejado igual.
+
+## Estado tras la fase 5 (accesibilidad, idiomas, escritorio, repaso)
+
+Verificado de nuevo: las funciones siguen igual. Cambios solo de presentación: zonas táctiles de 48 px en +/−, control segmentado, cerrar avisos y acción de los mensajes breves; botones que se apilan cuando el texto no cabe (francés, italiano, letra grande); errores de imagen traducidos; últimos colores y radios pasados a tokens. Informe final en `docs/informe-rediseno.md`.

@@ -5,16 +5,17 @@
 // como JPEG antes de mandarla a Gemini. Reduce tokens, coste y latencia sin
 // pérdida perceptible de calidad de análisis. Devuelve el dataURL (para la
 // vista previa) y el base64 + mime (para la llamada a la IA).
+import { traducir } from "./i18n.jsx";
 const MAX_LADO = 1024;
 const CALIDAD_JPEG = 0.85;
 
 export function comprimirImagen(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error("No se pudo leer el archivo de imagen."));
+    reader.onerror = () => reject(new Error(traducir("imagen.err_leer")));
     reader.onload = () => {
       const img = new Image();
-      img.onerror = () => reject(new Error("No se pudo procesar la imagen. Prueba con otro archivo."));
+      img.onerror = () => reject(new Error(traducir("imagen.err_procesar")));
       img.onload = () => {
         let { width, height } = img;
 

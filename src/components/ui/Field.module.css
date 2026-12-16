@@ -49,8 +49,8 @@
 .number::-webkit-outer-spin-button, .number::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .stepper {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 40px; height: 40px; flex-shrink: 0;
-  margin-inline: calc(var(--space-2) * -1);
+  width: var(--touch); height: var(--touch); flex-shrink: 0;
+  margin-inline: calc(var(--space-3) * -1);
   border: 0; border-radius: var(--radius-sm);
   background: transparent; color: var(--text-primary);
 }

@@ -47,6 +47,7 @@
   --warning-border: rgb(255 183 3 / 0.36);
 
   --scrim: rgb(3 5 10 / 0.72);
+  --nav-bg: rgb(13 19 32 / 0.92);  /* --surface-1 translúcido para la barra inferior */
   --track: #1E293D;              /* fondo de barras y anillos */
   --focus-ring: #1BE5B0;
 

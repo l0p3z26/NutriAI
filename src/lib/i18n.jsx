@@ -808,6 +808,8 @@ export const STRINGS = {
   "conexion.avanzadas": { es: "Opciones avanzadas", en: "Advanced options", fr: "Options avancées", it: "Opzioni avanzate", pt: "Opções avançadas" },
   "conexion.quitar_q": { es: "¿Quitar esta clave?", en: "Remove this key?", fr: "Retirer cette clé ?", it: "Rimuovere questa chiave?", pt: "Remover esta chave?" },
   "conexion.quitar_msg": { es: "La app dejará de usarla. Podrás volver a añadirla cuando quieras.", en: "The app will stop using it. You can add it again whenever you want.", fr: "L’app cessera de l’utiliser. Tu pourras la rajouter quand tu veux.", it: "L’app smetterà di usarla. Potrai aggiungerla di nuovo quando vuoi.", pt: "A app deixará de a usar. Podes voltar a adicioná-la quando quiseres." },
+  "imagen.err_leer":      { es: "No se pudo leer el archivo de imagen.", en: "The image file couldn't be read.", fr: "Impossible de lire le fichier image.", it: "Impossibile leggere il file immagine.", pt: "Não foi possível ler o ficheiro de imagem." },
+  "imagen.err_procesar":  { es: "No se pudo procesar la imagen. Prueba con otro archivo.", en: "The image couldn't be processed. Try another file.", fr: "Impossible de traiter l'image. Essaie un autre fichier.", it: "Impossibile elaborare l'immagine. Prova con un altro file.", pt: "Não foi possível processar a imagem. Experimenta outro ficheiro." },
   "comun.cerrar":          { es: "Cerrar", en: "Close", fr: "Fermer", it: "Chiudi", pt: "Fechar" },
   "comun.cancelar":        { es: "Cancelar", en: "Cancel", fr: "Annuler", it: "Annulla", pt: "Cancelar" },
   "comun.aumentar":        { es: "Aumentar", en: "Increase", fr: "Augmenter", it: "Aumenta", pt: "Aumentar" },

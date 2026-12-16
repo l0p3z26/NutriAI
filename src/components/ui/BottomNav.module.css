@@ -2,7 +2,7 @@
   position: fixed; left: 0; right: 0; bottom: 0;
   z-index: var(--z-nav);
   padding-bottom: var(--safe-bottom);
-  background: rgb(13 19 32 / 0.92);
+  background: var(--nav-bg);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   border-top: 1px solid var(--border-subtle);

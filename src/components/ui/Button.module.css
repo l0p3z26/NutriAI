@@ -13,6 +13,9 @@
   line-height: var(--type-body-line);
   font-weight: var(--weight-semibold);
   text-align: center;
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
   transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
     transform var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
   -webkit-user-select: none;

@@ -19,8 +19,8 @@ import os from "node:os";
 import path from "node:path";
 
 const CHROME = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const URL_APP = process.argv[2] || "http://localhost:5174/";
-const SALIDA = path.resolve(process.argv[3] || "docs/antes");
+const URL_APP = process.argv[2] || "http://localhost:5175/";
+const SALIDA = path.resolve(process.argv[3] || "docs/despues");
 const PUERTO = 9333;
 const ANCHO = 360, ALTO = 800;
 
@@ -258,7 +258,10 @@ async function sembrar(variante) {
   await cargar();
 }
 
-// ── Recorrido ─────────────────────────────────────────────────────────────────
+// ── Recorrido (diseño nuevo; mismos nombres que docs/antes para comparar) ─────
+const analizarYa = async (p = 900) => { await ev(`document.querySelector(".nai-barra-accion button").click(); true`); await dormir(p); };
+const pestana = async (i, p = 1000) => { await ev(`document.querySelectorAll("nav button")[${i}].click(); true`); await dormir(p); };
+
 try {
   await cdp("Page.enable");
   await cdp("Runtime.enable");
@@ -270,28 +273,29 @@ try {
   await ev("localStorage.clear(); true");
   await cargar();
   await captura("01-bienvenida");
-  await pulsar("Elige tu idioma", 400);
+  await pulsar("Elige tu idioma: Español", 600);
   await captura("02-bienvenida-idiomas");
-  await pulsar("Elige tu idioma", 300);
-  await pulsar("Crear mi perfil");
+  await ev(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); true`); await dormir(500);
+  await pulsar("Crear mi perfil", 900);
   await captura("03-perfil-paso1");
-  await escribir("input[inputmode=numeric]", "12", 0);
-  await escribir("input[inputmode=numeric]", "04", 1);
-  await escribir("input[inputmode=numeric]", "1995", 2);
-  await escribir("input[type=number]", "178", 0);
-  await escribir("input[type=number]", "76", 1);
+  await escribir("fieldset input[inputmode=numeric]", "12", 0);
+  await escribir("fieldset input[inputmode=numeric]", "04", 1);
+  await escribir("fieldset input[inputmode=numeric]", "1995", 2);
+  await pulsar("Hombre", 200);
+  await escribir("input[inputmode=decimal]", "178", 0);
+  await escribir("input[inputmode=decimal]", "76", 1);
   await captura("04-perfil-paso1-relleno");
-  await pulsar("Continuar →");
-  await captura("05-perfil-paso2");
-  await pulsar("Continuar →");
-  await captura("06-perfil-paso3");
-  await pulsar("Continuar →");
-  await captura("07-perfil-paso4");
-  await pulsar("Calcular mis objetivos →", 1200);
+  await analizarYa(700);
+  await captura("05-perfil-paso2", { completa: true });
+  await analizarYa(700);
+  await captura("06-perfil-paso3", { completa: true });
+  await analizarYa(700);
+  await captura("07-perfil-paso4", { completa: true });
+  await analizarYa(1500);
   await captura("08-conexion", { completa: true });
   await escribir("input[type=password]", "AIzaFAKE-solo-capturas-000000000000000");
   await fake({ delay: 300 });
-  await pulsar("Validar y continuar", 150);
+  await analizarYa(150);
   await fake({ delay: 5000 });
   await dormir(1200);
   await captura("09-preparando");
@@ -305,8 +309,8 @@ try {
   await sembrar("normal");
   await captura("11-hoy");
   await captura("11-hoy-completa", { completa: true });
-  await pulsar("Menú", 500);
-  await captura("12-menu-lateral");
+  await ev(`[...document.querySelectorAll("main li button")][0].click(); true`); await dormir(600);
+  await captura("12-hoy-detalle-comida");
   await sembrar("superado");
   await captura("13-hoy-objetivo-superado", { completa: true });
 
@@ -317,66 +321,70 @@ try {
   await ev("__h.foto(0)");
   await dormir(900);
   await pulsar("Comida", 300);
-  await pulsar("Sí", 300);
+  await pulsar("Añadir detalles", 400);
   await escribir("textarea", "Ración grande, con aceite de oliva", 0);
   await captura("21-analizar-foto-rellena", { completa: true });
   await fake({ delay: 6000 });
-  await pulsar("Analizar con IA", 900);
+  await analizarYa(900);
   await captura("22-analizar-cargando");
   await esperarTexto("Guardar en el registro");
   await fake({ delay: 400 });
   await dormir(600);
   await captura("23-resultado");
   await captura("23-resultado-completa", { completa: true });
-  await pulsar("Editar alimento", 400);
-  await escribir("input", "Quinoa con un poco de aceite", 0);
-  await captura("24-resultado-editando", { completa: true });
-  await pulsar("Confirmar", 400);
+  await pulsar("Editar alimento: Salmón, 150 g", 600);
+  await captura("24-resultado-editando");
+  await escribir("input", "180 g", 1);
+  await pulsar("Confirmar", 500);
   await captura("24b-resultado-modificado", { completa: true });
 
   // 4. Analizar por texto → Aclaración, y error
-  await pulsar("Analizar", 1000);
-  await pulsar("✏️ Texto", 400);
+  await pulsar("Nueva comida", 900);
+  await pulsar("Escribir", 500);
   await escribir("textarea", "Un plato de lentejas con chorizo y un trozo de pan", 0);
   await captura("25-analizar-texto", { completa: true });
   await fake({ meal: "low" });
-  await pulsar("Analizar con IA", 300);
-  await esperarTexto("Usar estimación actual sin clarificar");
+  await analizarYa(1500);
+  await esperarTexto("Necesitamos tu ayuda");
   await dormir(500);
-  await captura("26-aclaracion", { completa: true });
+  await captura("26-aclaracion");
   await fake({ meal: "high", fail: "network" });
-  await pulsar("Volver", 1000);
-  await pulsar("✏️ Texto", 400);
-  await escribir("textarea", "Un plato de lentejas con chorizo y un trozo de pan", 0);
-  await pulsar("Analizar con IA", 2000);
+  await pulsar("Usar estimación actual", 1200).catch(() => {});
+  await pulsar("Volver", 900).catch(() => {});
+  await analizarYa(2000);
   await captura("27-analizar-error", { completa: true });
   await fake({ fail: null });
 
-  // 5. Crear
-  await pulsar("Crear", 1200);
+  // 5. Recetas (antes «Crear»)
+  await sembrar("normal");
+  await pestana(3, 1200);
   await captura("30-crear-preferencias", { completa: true });
-  await pulsar("🧺 Despensa", 400);
+  await pulsar("Despensa", 400);
   await escribir("textarea", "Huevos, espinacas, queso feta, tomates y pan integral", 0);
   await captura("31-crear-despensa", { completa: true });
-  await pulsar("🍽️ Preferencias", 400);
-  await pulsar("Generar ideas", 300);
-  await esperarTexto("Seleccionar");
-  await dormir(500);
+  await sembrar("normal");
+  await pestana(3, 1200);
+  await analizarYa(1800);
   await captura("32-crear-opciones", { completa: true });
-  await pulsar("Seleccionar", 600);
+  await ev(`document.querySelector("main ul li > *").click(); true`); await dormir(800);
   await captura("33-crear-detalle", { completa: true });
 
-  // 6. Registro y Perfil
-  await pulsar("Registro", 1200);
+  // 6. Historial (antes «Registro») y Perfil
+  await sembrar("normal");
+  await pestana(1, 1200);
   await captura("40-registro", { completa: true });
-  await pulsar("Perfil", 1200);
+  await sembrar("normal");
+  await pulsar("Perfil y ajustes", 1000);
   await captura("41-perfil", { completa: true });
+  await pulsar("Copia de seguridad", 800);
+  await captura("41b-copia-seguridad", { completa: true });
+  await pulsar("Volver", 600);
   await pulsar("Editar perfil", 1000);
   await captura("42-perfil-editar");
 
   // 7. Ajustes
   await sembrar("normal");
-  await pulsar("Menú", 500);
+  await pulsar("Perfil y ajustes", 1000);
   await pulsar("Ajustes", 1200);
   await captura("50-ajustes", { completa: true });
   await pulsar("Idioma", 600);
@@ -390,8 +398,7 @@ try {
 
   // 8. Entrenador, avisos y comidas frecuentes
   await sembrar("normal");
-  await pulsar("Menú", 500);
-  await pulsar("Tu entrenador", 1200);
+  await pestana(4, 1200);
   await captura("60-entrenador-lista");
   await pulsar("¿Cuánta proteína antes de entrenar?", 800);
   await captura("61-entrenador-conversacion");
@@ -403,20 +410,33 @@ try {
   await fake({ delay: 400 });
   await captura("63-entrenador-respuesta");
   await sembrar("normal");
-  await pulsar("Notificaciones", 1200);
+  await pulsar("Avisos del entrenador (hay nuevos)", 1200);
   await captura("64-avisos", { completa: true });
   await sembrar("normal");
-  await pulsar("Menú", 500);
+  await pulsar("Perfil y ajustes", 1000);
   await pulsar("Comidas frecuentes", 1200);
   await captura("65-comidas-frecuentes", { completa: true });
-  await pulsar("Configurar", 600);
-  await captura("66-comidas-frecuentes-editor", { completa: true });
+  await ev(`document.querySelector("[aria-label^='Configurar']").click(); true`); await dormir(700);
+  await captura("66-comidas-frecuentes-editor");
 
-  // 9. Idiomas largos
+  // 9. Idiomas largos y letra grande
   await sembrar("fr");
   await captura("90-hoy-fr", { completa: true });
   await sembrar("pt");
   await captura("91-hoy-pt", { completa: true });
+  await cdp("Emulation.setDeviceMetricsOverride", { width: 360, height: 640, deviceScaleFactor: 2, mobile: true });
+  await ev(`document.documentElement.style.fontSize = "130%"; true`); await dormir(500);
+  await captura("92-hoy-pt-360x640-130");
+  await sembrar("normal");
+  await ev(`document.documentElement.style.fontSize = "130%"; true`); await dormir(500);
+  await captura("93-hoy-360x640-130", { completa: true });
+
+  // 10. Escritorio (raíl y dos columnas)
+  await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await sembrar("normal");
+  await captura("95-escritorio-hoy");
+  await pestana(1, 1200);
+  await captura("96-escritorio-historial");
 
   console.log(`\n${hechas.length} capturas en ${SALIDA}`);
 } catch (e) {
