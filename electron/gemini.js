@@ -8,7 +8,7 @@ import { GoogleGenAI } from "@google/genai";
 // importa antes de que main.js ejecute dotenv.config(), así que las
 // variables de entorno del .env todavía no existirían. Se resuelve de forma
 // perezosa, en cada llamada.
-const getModelId = () => process.env.GEMINI_MODEL || "gemini-3.6-flash";
+const getModelId = () => process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
 const fmt = (n) => (Number.isFinite(n) ? Math.round(n) : 0);
 
@@ -95,7 +95,7 @@ function getClient() {
   return _client;
 }
 
-async function llamarGeminiJSON({ systemPrompt, parts, schema, maxOutputTokens = 2048 }) {
+async function llamarGeminiJSON({ systemPrompt, parts, schema, maxOutputTokens = 8192 }) {
   const ai = getClient();
   let response;
   try {
@@ -107,11 +107,10 @@ async function llamarGeminiJSON({ systemPrompt, parts, schema, maxOutputTokens =
         responseMimeType: "application/json",
         responseSchema: schema,
         maxOutputTokens,
-        // Los modelos Gemini 3.x "piensan" por defecto y ese razonamiento
-        // consume el presupuesto de maxOutputTokens, truncando el JSON. Para
-        // una tarea de extracción estructurada no lo necesitamos: lo
-        // desactivamos para que todo el presupuesto vaya a la respuesta.
-        thinkingConfig: { thinkingBudget: 0 },
+        // NB: sin thinkingConfig. Gemini 3.x rechaza desactivar el
+        // razonamiento (budget 0) con salida estructurada y gemini-3.8-flash no
+        // admite apagarlo. Como ese razonamiento gasta maxOutputTokens, los
+        // topes son holgados (8192) para que el JSON no se corte.
       },
     });
   } catch (e) {
@@ -166,7 +165,7 @@ Reglas: sé honesto sobre la incertidumbre. Menciona calorías ocultas (aceite, 
     systemPrompt: "Eres un asistente experto en nutrición.",
     parts,
     schema: MEAL_SCHEMA,
-    maxOutputTokens: 2048,
+    maxOutputTokens: 8192,
   });
 }
 
@@ -194,7 +193,7 @@ Reglas: respeta alergias y preferencias del usuario si se indican. Sé honesto s
     systemPrompt: "Eres un asistente experto en nutrición y cocina.",
     parts,
     schema: PANTRY_SCHEMA,
-    maxOutputTokens: 4096,
+    maxOutputTokens: 8192,
   });
 
   return Array.isArray(p.suggestions) ? p.suggestions : [];
@@ -227,6 +226,6 @@ Reglas: respeta estrictamente el tipo de dieta y los ingredientes a evitar. No i
     systemPrompt: "Eres un asistente experto en nutrición y cocina que diseña comidas personalizadas ajustadas a objetivos de macros.",
     parts: [{ text: prompt }],
     schema: MEAL_SCHEMA,
-    maxOutputTokens: 2048,
+    maxOutputTokens: 8192,
   });
 }

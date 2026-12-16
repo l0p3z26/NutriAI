@@ -440,6 +440,14 @@ Los 9 están corregidos y comprobados en el navegador con datos inventados. Lo q
 
 Textos nuevos: `comun.deshacer`, `deshacer.comida`, `deshacer.dia`, `registro.importar_q` (5 idiomas).
 
+### Renovación de modelos (sección 3 bis, fase 1)
+
+- Predeterminado `gemini-3.8-flash` (web/APK y escritorio). Lista y respaldo por saturación: 3.8 Flash (recomendado), 4 Hydrogen, 3.6 Flash, «Otro».
+- Migración `nai:modelo_migr` → 3: solo pasan a «auto» los retirados (3.7, 3.5, 2.5); quien eligió 3.6 a mano lo conserva.
+- Sin `thinkingConfig` en ninguna llamada (3.8 Flash no permite apagar el razonamiento) y topes de `maxOutputTokens` a 8192 para que el razonamiento no corte el JSON. La validación de clave usa 64 tokens.
+- `scripts/probar-modelos.mjs` prueba cada modelo con una clave real (se pide oculta).
+- Fallo previo visto en escritorio (no corregido, pendiente de decidir): Crear llama a `crearComida` sin `macrosObjetivo` y falla siempre.
+
 ### Otros (no los arreglo sin tu permiso; algunos se resuelven solos al aplicar las reglas de i18n o accesibilidad)
 
 - **Textos escritos a mano**: "P (g)", "C (g)", "G (g)" en Comidas frecuentes; "DD", "MM", "AAAA", "HH", "MM" como placeholder y `aria-label`; nombres de icono "Clásico" y "Hoja" (`appIcon.js`); errores de `comprimirImagen` en español fijo (`image.js`); "por l0p3z.26" y "NutriAI" (nombres propios, se pueden quedar). Los resolveré con claves nuevas en los 5 idiomas, sin cambiar comportamiento.

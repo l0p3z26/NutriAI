@@ -13,7 +13,7 @@ import { traducir } from "./i18n.jsx";
 
 // Modelo predeterminado. Si Google renombrase o retirase este ID, la validación
 // con llamada de prueba real lo detectará y el usuario podrá elegir otro.
-export const MODELO_POR_DEFECTO = "gemini-3.7-flash";
+export const MODELO_POR_DEFECTO = "gemini-3.8-flash";
 
 // Valor especial del desplegable para escribir un ID de modelo a mano.
 export const MODELO_PERSONALIZADO = "__personalizado__";
@@ -21,7 +21,8 @@ export const MODELO_PERSONALIZADO = "__personalizado__";
 // Lista curada de modelos con nivel gratuito en Google AI Studio.
 // ⚠️ Verificar los IDs exactos en https://aistudio.google.com/ — pueden cambiar.
 export const MODELOS_GEMINI = [
-  { v: "gemini-3.7-flash",      l: "Gemini 3.7 Flash (recomendado)" },
+  { v: "gemini-3.8-flash",      l: "Gemini 3.8 Flash (recomendado)" },
+  { v: "gemini-4-hydrogen",     l: "Gemini 4 Hydrogen" },
   { v: "gemini-3.6-flash",      l: "Gemini 3.6 Flash" },
   { v: MODELO_PERSONALIZADO,    l: "Otro (escribir el ID a mano)" },
 ];
@@ -105,11 +106,12 @@ export async function setModelo(modelo) {
   await ss(KEYS.MODELO, (!m || m === MODELO_POR_DEFECTO) ? "" : m);
 }
 
-// Migración: quien tuviera fijado un modelo por defecto ANTIGUO pasa a "auto",
-// para no quedarse anclado a un modelo viejo tras actualizar la app. Versionada:
-// si añadimos un recomendado nuevo, subimos MIGR_VER para que vuelva a correr.
-const MIGR_VER = 2;
-const MODELOS_ANTIGUOS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-2.5-flash"];
+// Migración: quien tuviera fijado un modelo RETIRADO pasa a "auto" (el
+// predeterminado), para no quedarse anclado a un modelo viejo tras actualizar la
+// app. Versionada: si cambia la lista, subimos MIGR_VER para que vuelva a correr.
+// v3 (dic. 2026): solo los retirados; quien eligió 3.6 a mano lo conserva.
+const MIGR_VER = 3;
+const MODELOS_ANTIGUOS = ["gemini-3.7-flash", "gemini-3.5-flash", "gemini-2.5-flash"];
 export async function migrarModeloAuto() {
   const v = Number(await sg(KEYS.MODELO_MIGR)) || 0;
   if (v >= MIGR_VER) return;
@@ -185,7 +187,10 @@ export async function validarClaveYModelo({ apiKey, modelo }) {
     await ai.models.generateContent({
       model,
       contents: [{ role: "user", parts: [{ text: "ping" }] }],
-      config: { maxOutputTokens: 8, thinkingConfig: { thinkingBudget: 0 } },
+      // Sin thinkingConfig: gemini-3.8-flash no deja desactivar el razonamiento
+      // y otros modelos rechazan thinkingBudget 0. Basta con que la llamada
+      // responda sin error; no hace falta que el texto llegue completo.
+      config: { maxOutputTokens: 64 },
     });
     return { ok: true };
   } catch (e) {

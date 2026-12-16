@@ -252,7 +252,7 @@ export async function prepararEntrenador({ perfil, objetivos }) {
     { role: "user", parts: [{ text: instruccion }] },
   ];
 
-  const res = await chatCoach({ systemPrompt: `${SYSTEM_COACH}\n\n${contexto}`, contents, maxOutputTokens: 1500 });
+  const res = await chatCoach({ systemPrompt: `${SYSTEM_COACH}\n\n${contexto}`, contents, maxOutputTokens: 8192 });
   if (res.memory_add?.length) await anadirNotas(res.memory_add);
 
   // Sembramos el saludo como una conversación de bienvenida (si aún no hay ninguna).
@@ -313,7 +313,7 @@ export async function generarResumenDiario({ perfil, objetivos, comidasHoy }) {
 
   const contents = [{ role: "user", parts: [{ text: instruccion }] }];
 
-  const res = await chatCoach({ systemPrompt: `${SYSTEM_COACH}\n\n${contexto}`, contents, maxOutputTokens: 2000 });
+  const res = await chatCoach({ systemPrompt: `${SYSTEM_COACH}\n\n${contexto}`, contents, maxOutputTokens: 8192 });
   if (res.memory_add?.length) await anadirNotas(res.memory_add);
 
   const resumen = { id: nuevoId(), fecha: new Date().toLocaleDateString(), texto: res.reply, ts: Date.now() };

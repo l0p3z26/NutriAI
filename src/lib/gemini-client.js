@@ -203,7 +203,7 @@ export function rescatarReply(texto) {
   return m[1].replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\\\\/g, "\\");
 }
 
-async function llamarGeminiJSON({ systemPrompt, parts, schema, maxOutputTokens = 2048 }) {
+async function llamarGeminiJSON({ systemPrompt, parts, schema, maxOutputTokens = 8192 }) {
   const config = {
     // Directiva de idioma para que la IA responda en el idioma del usuario.
     systemInstruction: `${systemPrompt} ${getInstruccionIdiomaIA()}`,
@@ -251,7 +251,7 @@ const COACH_SCHEMA = {
 };
 
 // `contents` es el historial multi-turno de Gemini: [{ role:"user"|"model", parts:[{text}] }].
-export async function chatCoach({ systemPrompt, contents, maxOutputTokens = 2048 }) {
+export async function chatCoach({ systemPrompt, contents, maxOutputTokens = 8192 }) {
   const config = {
     systemInstruction: `${systemPrompt} ${getInstruccionIdiomaIA()}`,
     responseMimeType: "application/json",
@@ -315,7 +315,7 @@ Reglas: sé honesto sobre la incertidumbre. Menciona calorías ocultas (aceite, 
     systemPrompt: "Eres un asistente experto en nutrición.",
     parts,
     schema: MEAL_SCHEMA,
-    maxOutputTokens: 2048,
+    maxOutputTokens: 8192,
   });
 }
 
