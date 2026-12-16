@@ -193,7 +193,7 @@ Reglas: respeta alergias y preferencias del usuario si se indican. Sé honesto s
     systemPrompt: "Eres un asistente experto en nutrición y cocina.",
     parts,
     schema: PANTRY_SCHEMA,
-    maxOutputTokens: 8192,
+    maxOutputTokens: 16384,
   });
 
   return Array.isArray(p.suggestions) ? p.suggestions : [];
@@ -226,6 +226,6 @@ Reglas: respeta estrictamente el tipo de dieta y los ingredientes a evitar. No i
     systemPrompt: "Eres un asistente experto en nutrición y cocina que diseña comidas personalizadas ajustadas a objetivos de macros.",
     parts: [{ text: prompt }],
     schema: MEAL_SCHEMA,
-    maxOutputTokens: 8192,
+    maxOutputTokens: 16384,
   });
 }

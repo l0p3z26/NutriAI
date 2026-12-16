@@ -9,10 +9,10 @@
 //   · Escritorio (electron/gemini.js) en Node: foto, texto, recetas y despensa.
 //
 // Uso (con `npx vite --port 5175` corriendo):
-//   node scripts/probar-modelos.mjs [url] [--foto ruta.jpg] [--solo id-modelo]
+//   node scripts/probar-modelos.mjs [url] [--foto ruta.jpg] [--solo id-modelo] [--via web|escritorio]
 //
-// - La clave se pide al arrancar, sin mostrarse en pantalla (o se lee de la
-//   variable NAI_CLAVE). No se guarda en disco: el perfil de Chrome es temporal
+// - La clave se lee de la variable NAI_CLAVE o de GEMINI_API_KEY en .env; si no
+//   hay ninguna, se pide al arrancar, sin mostrarse en pantalla. No se guarda en disco: el perfil de Chrome es temporal
 //   y se borra al terminar, y cualquier aparición de la clave en la salida se
 //   sustituye por ***.
 // - Los datos de perfil y comidas son inventados.
@@ -27,14 +27,22 @@ const opcion = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] :
 const URL_APP = args.find((a) => /^https?:/.test(a)) || "http://localhost:5175/";
 const FOTO = opcion("--foto");
 const SOLO = opcion("--solo");
+const VIA = opcion("--via");   // "web" o "escritorio" (por defecto, las dos)
 const CHROME = process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const PUERTO = 9334;
+const LIMITE = 120000; // máximo por prueba
 const PAUSA = 4000;   // entre llamadas, para no chocar con el límite por minuto del nivel gratuito
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ── Clave (oculta) ────────────────────────────────────────────────────────────
 async function pedirClave() {
   if (process.env.NAI_CLAVE) return process.env.NAI_CLAVE.trim();
+  // Si no, la de escritorio del archivo .env (GEMINI_API_KEY=...), si la hay.
+  try {
+    const linea = fs.readFileSync(".env", "utf8").split(/\r?\n/).find((l) => /^\s*GEMINI_API_KEY\s*=/.test(l));
+    const v = linea?.split("=").slice(1).join("=").trim().replace(/^["']|["']$/g, "");
+    if (v) { console.log("Clave leída de .env (GEMINI_API_KEY)."); return v; }
+  } catch { /* sin .env */ }
   if (!process.stdin.isTTY) throw new Error("Sin terminal interactiva: define NAI_CLAVE.");
   process.stdout.write("Pega tu clave de Gemini (no se verá) y pulsa Intro: ");
   return await new Promise((ok) => {
@@ -136,7 +144,7 @@ async function paso(modelo, via, nombre, fn) {
     // Cada prueba empieza con la clave "limpia": si una la marca como agotada o
     // inválida, no arrastra a las siguientes.
     if (via === "web") await ev(`window.__uso = []; __m.clave.setApiKeys([{ key: ${JSON.stringify(CLAVE)}, invalida: false, agotadaHasta: null }]).then(() => true)`);
-    const detalle = await fn();
+    const detalle = await Promise.race([fn(), dormir(LIMITE).then(() => { throw new Error(`sin respuesta en ${LIMITE / 1000} s`); })]);
     const uso = via === "web" ? await ev("window.__uso") : [];
     const u = uso.at(-1);
     const extra = u ? ` · respondió ${u.modelo || "?"} · fin ${u.fin} · tokens razonamiento ${u.pensar} / respuesta ${u.salida}` : "";
@@ -188,7 +196,7 @@ try {
 
   await ev(`__m.clave.setApiKeys([{ key: ${JSON.stringify(CLAVE)}, invalida: false, agotadaHasta: null }]).then(() => true)`);
 
-  for (const modelo of modelos) {
+  for (const modelo of VIA === "escritorio" ? [] : modelos) {
     log(`── ${modelo} · web/APK ──`);
     await ev(`__m.clave.setModelo(${JSON.stringify(modelo)}).then(() => true)`);
     await paso(modelo, "web", "Validar clave", async () => {
@@ -227,7 +235,7 @@ try {
   // Escritorio: electron/gemini.js con la clave en process.env (solo en memoria)
   process.env.GEMINI_API_KEY = CLAVE;
   const escritorio = await import(pathToFileURL(path.resolve("electron/gemini.js")).href);
-  for (const modelo of modelos) {
+  for (const modelo of VIA === "web" ? [] : modelos) {
     log(`── ${modelo} · escritorio ──`);
     process.env.GEMINI_MODEL = modelo;
     await paso(modelo, "escritorio", "Análisis con foto", async () => {

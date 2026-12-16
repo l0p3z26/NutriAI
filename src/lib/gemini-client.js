@@ -351,7 +351,7 @@ Reglas: respeta alergias y preferencias del usuario si se indican. No inventes p
     systemPrompt: "Eres un asistente experto en nutrición y cocina.",
     parts,
     schema: RECETAS_SCHEMA,
-    maxOutputTokens: 8192,
+    maxOutputTokens: 16384,
   });
 
   return Array.isArray(p.suggestions) ? p.suggestions : [];
@@ -382,7 +382,7 @@ Reglas: respeta estrictamente el tipo de dieta y los ingredientes a evitar. Que 
     systemPrompt: "Eres un asistente experto en nutrición y cocina que propone comidas personalizadas y variadas.",
     parts: [{ text: prompt }],
     schema: RECETAS_SCHEMA,
-    maxOutputTokens: 8192,
+    maxOutputTokens: 16384,
   });
 
   return Array.isArray(p.suggestions) ? p.suggestions : [];
