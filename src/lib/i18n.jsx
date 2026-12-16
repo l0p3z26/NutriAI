@@ -422,7 +422,7 @@ export const STRINGS = {
   "conexion.claves_nota":  { es: "Puedes añadir varias claves. Si una se queda sin tokens, la app pasa sola a otra con cuota disponible.", en: "You can add several keys. If one runs out of tokens, the app switches to another with available quota.", fr: "Tu peux ajouter plusieurs clés. Si l'une manque de jetons, l'appli passe à une autre avec du quota disponible.", it: "Puoi aggiungere più chiavi. Se una finisce i token, l'app passa a un'altra con quota disponibile.", pt: "Podes adicionar várias chaves. Se uma ficar sem tokens, a app passa a outra com quota disponível." },
   "conexion.sin_claves":   { es: "Aún no has añadido ninguna clave.", en: "You haven't added any keys yet.", fr: "Tu n'as encore ajouté aucune clé.", it: "Non hai ancora aggiunto nessuna chiave.", pt: "Ainda não adicionaste nenhuma chave." },
   "conexion.quitar":       { es: "Quitar clave", en: "Remove key", fr: "Retirer la clé", it: "Rimuovi chiave", pt: "Remover chave" },
-  "conexion.clave_anadida":{ es: "Clave añadida y validada. ✅", en: "Key added and validated. ✅", fr: "Clé ajoutée et validée. ✅", it: "Chiave aggiunta e convalidata. ✅", pt: "Chave adicionada e validada. ✅" },
+  "conexion.clave_anadida":{ es: "Clave añadida y validada.", en: "Key added and validated.", fr: "Clé ajoutée et validée.", it: "Chiave aggiunta e convalidata.", pt: "Chave adicionada e validada." },
   "conexion.modelo_guardado":{ es: "Modelo guardado.", en: "Model saved.", fr: "Modèle enregistré.", it: "Modello salvato.", pt: "Modelo guardado." },
   "conexion.estado.activa":  { es: "Activa", en: "Active", fr: "Active", it: "Attiva", pt: "Ativa" },
   "conexion.estado.agotada": { es: "Sin tokens", en: "Out of tokens", fr: "Sans jetons", it: "Senza token", pt: "Sem tokens" },
@@ -566,9 +566,6 @@ export const STRINGS = {
   "analizar.sub_foto":     { es: "Sube o haz una foto de tu plato", en: "Upload or take a photo of your dish", fr: "Envoie ou prends une photo de ton plat", it: "Carica o scatta una foto del tuo piatto", pt: "Envia ou tira uma foto do teu prato" },
   "analizar.sub_texto":    { es: "Describe la comida con texto", en: "Describe the meal with text", fr: "Décris le repas par du texte", it: "Descrivi il pasto con del testo", pt: "Descreve a refeição com texto" },
   "analizar.sub_despensa": { es: "Usa lo que tienes en casa", en: "Use what you have at home", fr: "Utilise ce que tu as à la maison", it: "Usa ciò che hai in casa", pt: "Usa o que tens em casa" },
-  "analizar.tab_foto":     { es: "📷 Foto", en: "📷 Photo", fr: "📷 Photo", it: "📷 Foto", pt: "📷 Foto" },
-  "analizar.tab_texto":    { es: "✏️ Texto", en: "✏️ Text", fr: "✏️ Texte", it: "✏️ Testo", pt: "✏️ Texto" },
-  "analizar.tab_despensa": { es: "🧺 Despensa", en: "🧺 Pantry", fr: "🧺 Placard", it: "🧺 Dispensa", pt: "🧺 Despensa" },
   "analizar.add_foto":     { es: "Añade una foto de tu plato", en: "Add a photo of your dish", fr: "Ajoute une photo de ton plat", it: "Aggiungi una foto del tuo piatto", pt: "Adiciona uma foto do teu prato" },
   "analizar.formatos":     { es: "JPEG, PNG, HEIC hasta 20 MB", en: "JPEG, PNG, HEIC up to 20 MB", fr: "JPEG, PNG, HEIC jusqu'à 20 Mo", it: "JPEG, PNG, HEIC fino a 20 MB", pt: "JPEG, PNG, HEIC até 20 MB" },
   "analizar.camara":       { es: "Cámara", en: "Camera", fr: "Appareil photo", it: "Fotocamera", pt: "Câmara" },
@@ -602,7 +599,6 @@ export const STRINGS = {
   "resultado.azucar":      { es: "Azúcar", en: "Sugar", fr: "Sucre", it: "Zucchero", pt: "Açúcar" },
   "resultado.sodio":       { es: "Sodio", en: "Sodium", fr: "Sodium", it: "Sodio", pt: "Sódio" },
   "resultado.detectados":  { es: "Alimentos detectados", en: "Detected foods", fr: "Aliments détectés", it: "Alimenti rilevati", pt: "Alimentos detetados" },
-  "resultado.pulsa_edit":  { es: "Pulsa ✏️ para editar", en: "Tap ✏️ to edit", fr: "Appuie sur ✏️ pour modifier", it: "Tocca ✏️ per modificare", pt: "Toca ✏️ para editar" },
   "resultado.edit_nombre": { es: "Alimento (opcional — deja vacío para mantener)", en: "Food (optional — leave empty to keep)", fr: "Aliment (facultatif — laisse vide pour garder)", it: "Alimento (opzionale — lascia vuoto per mantenere)", pt: "Alimento (opcional — deixa vazio para manter)" },
   "resultado.edit_cant":   { es: "Cantidad (opcional — deja vacío para mantener)", en: "Amount (optional — leave empty to keep)", fr: "Quantité (facultatif — laisse vide pour garder)", it: "Quantità (opzionale — lascia vuoto per mantenere)", pt: "Quantidade (opcional — deixa vazio para manter)" },
   "resultado.cant_ph":     { es: "ej. 200g, 1 taza, 2 unidades", en: "e.g. 200g, 1 cup, 2 units", fr: "ex. 200 g, 1 tasse, 2 unités", it: "es. 200g, 1 tazza, 2 unità", pt: "ex. 200g, 1 chávena, 2 unidades" },
@@ -622,8 +618,6 @@ export const STRINGS = {
   // ── Crear ──
   "crear.titulo":          { es: "Crear comida", en: "Create meal", fr: "Créer un repas", it: "Crea pasto", pt: "Criar refeição" },
   "crear.sub":             { es: "Elige lo que te apetece y te propongo varias ideas", en: "Choose what you fancy and I'll suggest a few ideas", fr: "Choisis ce qui te tente et je te propose plusieurs idées", it: "Scegli ciò che ti va e ti propongo alcune idee", pt: "Escolhe o que te apetece e proponho-te várias ideias" },
-  "crear.modo_pref":       { es: "🍽️ Preferencias", en: "🍽️ Preferences", fr: "🍽️ Préférences", it: "🍽️ Preferenze", pt: "🍽️ Preferências" },
-  "crear.modo_despensa":   { es: "🧺 Despensa", en: "🧺 Pantry", fr: "🧺 Placard", it: "🧺 Dispensa", pt: "🧺 Despensa" },
   "crear.tipo_comida":     { es: "Tipo de comida", en: "Meal type", fr: "Type de repas", it: "Tipo di pasto", pt: "Tipo de refeição" },
   "crear.desayuno":        { es: "Desayuno", en: "Breakfast", fr: "Petit-déjeuner", it: "Colazione", pt: "Pequeno-almoço" },
   "crear.comida":          { es: "Comida", en: "Lunch", fr: "Déjeuner", it: "Pranzo", pt: "Almoço" },
@@ -799,6 +793,21 @@ export const STRINGS = {
   "notif.mm": { es: "Minutos (00-59)", en: "Minutes (00-59)", fr: "Minutes (00-59)", it: "Minuti (00-59)", pt: "Minutos (00-59)" },
   "ajustes.icono.IconDefault": { es: "Clásico", en: "Classic", fr: "Classique", it: "Classica", pt: "Clássico" },
   "ajustes.icono.IconLeaf": { es: "Hoja", en: "Leaf", fr: "Feuille", it: "Foglia", pt: "Folha" },
+  "bienvenida.ejemplo": { es: "Así se ve un análisis", en: "This is what an analysis looks like", fr: "Voici à quoi ressemble une analyse", it: "Ecco come appare un’analisi", pt: "Assim fica uma análise" },
+  "bienvenida.ejemplo_plato": { es: "Salmón con quinoa y verduras", en: "Salmon with quinoa and vegetables", fr: "Saumon, quinoa et légumes", it: "Salmone con quinoa e verdure", pt: "Salmão com quinoa e legumes" },
+  "perfil.dd": { es: "DD", en: "DD", fr: "JJ", it: "GG", pt: "DD" },
+  "perfil.mm": { es: "MM", en: "MM", fr: "MM", it: "MM", pt: "MM" },
+  "perfil.aaaa": { es: "AAAA", en: "YYYY", fr: "AAAA", it: "AAAA", pt: "AAAA" },
+  "perfil.dia": { es: "Día", en: "Day", fr: "Jour", it: "Giorno", pt: "Dia" },
+  "perfil.mes": { es: "Mes", en: "Month", fr: "Mois", it: "Mese", pt: "Mês" },
+  "perfil.anio": { es: "Año", en: "Year", fr: "Année", it: "Anno", pt: "Ano" },
+  "perfil.progreso": { es: "Progreso del perfil", en: "Profile progress", fr: "Progression du profil", it: "Avanzamento del profilo", pt: "Progresso do perfil" },
+  "conexion.que_es": { es: "La clave es un código gratuito de Google que permite a NutriAI usar su IA (Gemini) con tu cuenta.", en: "The key is a free code from Google that lets NutriAI use its AI (Gemini) with your account.", fr: "La clé est un code gratuit de Google qui permet à NutriAI d’utiliser son IA (Gemini) avec ton compte.", it: "La chiave è un codice gratuito di Google che permette a NutriAI di usare la sua IA (Gemini) con il tuo account.", pt: "A chave é um código gratuito da Google que permite à NutriAI usar a sua IA (Gemini) com a tua conta." },
+  "conexion.paso23": { es: "Pulsa «Create API key» y copia la clave (empieza por «AIza…»).", en: "Tap “Create API key” and copy the key (it starts with “AIza…”).", fr: "Appuie sur « Create API key » et copie la clé (elle commence par « AIza… »).", it: "Tocca “Create API key” e copia la chiave (inizia con “AIza…”).", pt: "Toca em «Create API key» e copia a chave (começa por «AIza…»)." },
+  "conexion.aviso_txt": { es: "Solo sirven las claves de Gemini (Google AI Studio). Las de otros servicios, como OpenAI, no funcionan.", en: "Only Gemini keys (Google AI Studio) work. Keys from other services, such as OpenAI, don’t.", fr: "Seules les clés Gemini (Google AI Studio) fonctionnent. Celles d’autres services, comme OpenAI, non.", it: "Funzionano solo le chiavi Gemini (Google AI Studio). Quelle di altri servizi, come OpenAI, no.", pt: "Só funcionam as chaves Gemini (Google AI Studio). As de outros serviços, como a OpenAI, não." },
+  "conexion.avanzadas": { es: "Opciones avanzadas", en: "Advanced options", fr: "Options avancées", it: "Opzioni avanzate", pt: "Opções avançadas" },
+  "conexion.quitar_q": { es: "¿Quitar esta clave?", en: "Remove this key?", fr: "Retirer cette clé ?", it: "Rimuovere questa chiave?", pt: "Remover esta chave?" },
+  "conexion.quitar_msg": { es: "La app dejará de usarla. Podrás volver a añadirla cuando quieras.", en: "The app will stop using it. You can add it again whenever you want.", fr: "L’app cessera de l’utiliser. Tu pourras la rajouter quand tu veux.", it: "L’app smetterà di usarla. Potrai aggiungerla di nuovo quando vuoi.", pt: "A app deixará de a usar. Podes voltar a adicioná-la quando quiseres." },
   "comun.cerrar":          { es: "Cerrar", en: "Close", fr: "Fermer", it: "Chiudi", pt: "Fechar" },
   "comun.cancelar":        { es: "Cancelar", en: "Cancel", fr: "Annuler", it: "Annulla", pt: "Cancelar" },
   "comun.aumentar":        { es: "Aumentar", en: "Increase", fr: "Augmenter", it: "Aumenta", pt: "Aumentar" },
@@ -824,7 +833,8 @@ export function IdiomaProvider({ children }) {
   const [idioma, setIdiomaState] = useState(IDIOMA_POR_DEFECTO);
 
   // Mantener la copia de módulo sincronizada para traducir fuera de React.
-  useEffect(() => { _idiomaActivo = idioma; }, [idioma]);
+  // y el idioma del documento (lectores de pantalla y guiones de palabras largas).
+  useEffect(() => { _idiomaActivo = idioma; document.documentElement.lang = idioma; }, [idioma]);
 
   // Carga inicial: idioma guardado; si no hay, el del dispositivo si está soportado.
   useEffect(() => {

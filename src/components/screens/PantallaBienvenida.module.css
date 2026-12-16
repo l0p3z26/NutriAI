@@ -1,0 +1,23 @@
+.pagina { display: flex; flex-direction: column; min-height: 100dvh; width: 100%; max-width: 480px; margin: 0 auto; padding: calc(var(--space-4) + var(--safe-top, 0px)) var(--margin-x) calc(var(--space-6) + var(--safe-bottom)); }
+.arriba { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.marca { font-family: var(--font-display); font-size: var(--type-title-2-size); font-weight: var(--weight-bold); letter-spacing: -0.01em; }
+.idioma { flex-shrink: 0; }
+.centro { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-4); padding: var(--space-8) 0; }
+.titulo { font-family: var(--font-display); font-size: 2.125rem; line-height: 1.15; font-weight: var(--weight-black); letter-spacing: -0.02em; }
+.sub { color: var(--text-secondary); font-size: 1.0625rem; }
+.ejemplo { margin: var(--space-4) 0 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.ejemploEtiqueta { font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: var(--weight-semibold); color: var(--text-secondary); }
+.tarjeta { display: flex; flex-direction: column; gap: var(--space-4); }
+.cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.plato { font-weight: var(--weight-semibold); }
+.kcal { display: flex; align-items: baseline; gap: var(--space-2); }
+.kcalNum { font-family: var(--font-display); font-size: var(--type-display-size); line-height: var(--type-display-line); font-weight: var(--weight-black); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.kcalUd { color: var(--text-secondary); font-weight: var(--weight-semibold); }
+.abajo { display: flex; flex-direction: column; gap: var(--space-3); }
+.local { display: flex; justify-content: center; align-items: center; gap: var(--space-2); text-align: center; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-secondary); font-weight: var(--weight-medium); }
+.local svg { width: 16px; height: 16px; flex-shrink: 0; stroke-width: 1.75; }
+.idiomas { display: flex; flex-direction: column; }
+.idiomaOpcion { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: var(--space-3) var(--space-2); border: 0; border-bottom: 1px solid var(--border-subtle); background: transparent; color: var(--text-primary); font: inherit; text-align: left; }
+.idiomaOpcion:last-child { border-bottom: 0; }
+.idiomaOpcion svg { width: var(--icon-md); height: var(--icon-md); color: var(--accent); stroke-width: 2; }
+.idiomaActivo { font-weight: var(--weight-semibold); }

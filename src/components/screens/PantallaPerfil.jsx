@@ -1,11 +1,19 @@
+// ═══════════════════════════════════════════════════════
+// PERFIL (alta y edición): 4 pasos con barra de progreso, tarjetas
+// seleccionables, teclado numérico y validación en línea. Misma lógica y
+// mismos datos guardados que antes.
+// ═══════════════════════════════════════════════════════
 import { useState, useEffect, useRef } from "react";
-import { ChevronLeft } from "lucide-react";
-import { T } from "../../theme.js";
+import { AlertCircle, Info } from "lucide-react";
 import { useT } from "../../lib/i18n.jsx";
 import { edadDesdeFecha } from "../../lib/nutrition.js";
-import Boton from "../ui/Boton.jsx";
-import Campo from "../ui/Campo.jsx";
-import Selector from "../ui/Selector.jsx";
+import TopBar from "../ui/TopBar.jsx";
+import Button from "../ui/Button.jsx";
+import NumberField from "../ui/NumberField.jsx";
+import TextField from "../ui/TextField.jsx";
+import RadioCards from "../ui/RadioCards.jsx";
+import ActionBar, { espacioActionBar } from "../ui/ActionBar.jsx";
+import styles from "./PantallaPerfil.module.css";
 
 const PERFIL_VACIO = {
   birthDate: "", age: "", sex: "male", heightCm: "", weightKg: "",
@@ -22,6 +30,7 @@ export default function PantallaPerfil({ existente, onGuardar, onVolver }) {
   const [p, setP] = useState({ ...PERFIL_VACIO, ...(existente ?? {}) });
   const set = k => v => setP(prev => ({ ...prev, [k]: v }));
   const edadActual = edadDesdeFecha(p.birthDate);
+  const edadMal = !!p.birthDate && edadActual != null && (edadActual < 10 || edadActual > 100);
 
   // Fecha de nacimiento ESCRITA (sin calendario): tres campos DD / MM / AAAA
   // con salto automático al siguiente. birthDate se arma en formato ISO.
@@ -32,7 +41,6 @@ export default function PantallaPerfil({ existente, onGuardar, onVolver }) {
   const mesRef  = useRef(null);
   const anioRef = useRef(null);
   const digs = (v, n) => v.replace(/\D/g, "").slice(0, n);
-  const inpBD = (w) => ({ width: w, textAlign: "center", padding: "11px 6px", background: T.s2, border: `1px solid ${T.border}`, borderRadius: 10, color: T.text, fontSize: 16, fontWeight: 700, outline: "none", fontFamily: "'Sora',sans-serif" });
 
   useEffect(() => {
     const ok = dia.length >= 1 && mes.length >= 1 && anio.length === 4;
@@ -49,32 +57,32 @@ export default function PantallaPerfil({ existente, onGuardar, onVolver }) {
         Number(p.heightCm) > 0 && Number(p.weightKg) > 0,
       contenido: (
         <>
-          <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 12, color: T.muted, fontWeight: 600, marginBottom: 5 }}>{t("perfil.fecha_nac")}</div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <input inputMode="numeric" value={dia} placeholder="DD" aria-label="DD" maxLength={2}
-                onChange={(e) => { const d = digs(e.target.value, 2); setDia(d); if (d.length === 2) mesRef.current?.focus(); }}
-                style={inpBD(48)} />
-              <span style={{ fontSize: 18, fontWeight: 800, color: T.muted }}>/</span>
-              <input ref={mesRef} inputMode="numeric" value={mes} placeholder="MM" aria-label="MM" maxLength={2}
-                onChange={(e) => { const d = digs(e.target.value, 2); setMes(d); if (d.length === 2) anioRef.current?.focus(); }}
-                style={inpBD(48)} />
-              <span style={{ fontSize: 18, fontWeight: 800, color: T.muted }}>/</span>
-              <input ref={anioRef} inputMode="numeric" value={anio} placeholder="AAAA" aria-label="AAAA" maxLength={4}
-                onChange={(e) => setAnio(digs(e.target.value, 4))}
-                style={inpBD(72)} />
+          <fieldset className={styles.fecha} aria-describedby="perfil-fecha-nota perfil-fecha-err">
+            <legend className={styles.legend}>{t("perfil.fecha_nac")}</legend>
+            <div className={styles.fechaCampos}>
+              <input inputMode="numeric" value={dia} placeholder={t("perfil.dd")} aria-label={t("perfil.dia")} maxLength={2}
+                aria-invalid={edadMal || undefined} className={styles.fechaInput}
+                onChange={(e) => { const d = digs(e.target.value, 2); setDia(d); if (d.length === 2) mesRef.current?.focus(); }} />
+              <span className={styles.barra} aria-hidden="true">/</span>
+              <input ref={mesRef} inputMode="numeric" value={mes} placeholder={t("perfil.mm")} aria-label={t("perfil.mes")} maxLength={2}
+                aria-invalid={edadMal || undefined} className={styles.fechaInput}
+                onChange={(e) => { const d = digs(e.target.value, 2); setMes(d); if (d.length === 2) anioRef.current?.focus(); }} />
+              <span className={styles.barra} aria-hidden="true">/</span>
+              <input ref={anioRef} inputMode="numeric" value={anio} placeholder={t("perfil.aaaa")} aria-label={t("perfil.anio")} maxLength={4}
+                aria-invalid={edadMal || undefined} className={`${styles.fechaInput} ${styles.anio}`}
+                onChange={(e) => setAnio(digs(e.target.value, 4))} />
             </div>
-            <div style={{ fontSize: 11, color: T.dim, marginTop: 5, lineHeight: 1.5 }}>{t("perfil.fecha_nac_nota")}</div>
-          </div>
-          {p.birthDate && edadActual != null && (edadActual < 10 || edadActual > 100) && (
-            <div style={{ fontSize: 12, color: T.danger, margin: "-4px 0 12px" }}>{t("perfil.edad_rango")}</div>
-          )}
-          <Selector etiqueta={t("perfil.sexo")} v={p.sex} set={set("sex")} opciones={[
-            { v: "male", l: t("sexo.male") }, { v: "female", l: t("sexo.female") },
+            <p id="perfil-fecha-err" className={styles.error} aria-live="polite">
+              {edadMal && <><AlertCircle aria-hidden="true" />{t("perfil.edad_rango")}</>}
+            </p>
+            <p id="perfil-fecha-nota" className={styles.nota}>{t("perfil.fecha_nac_nota")}</p>
+          </fieldset>
+          <RadioCards label={t("perfil.sexo")} columns={2} value={p.sex} onChange={set("sex")} options={[
+            { value: "male", label: t("sexo.male") }, { value: "female", label: t("sexo.female") },
           ]} />
-          <div style={{ display: "flex", gap: 10 }}>
-            <div style={{ flex: 1 }}><Campo etiqueta={t("perfil.altura")} v={p.heightCm} set={set("heightCm")} tipo="number" min="100" max="250" placeholder="cm" /></div>
-            <div style={{ flex: 1 }}><Campo etiqueta={t("perfil.peso")} v={p.weightKg} set={set("weightKg")} tipo="number" min="30" max="300" placeholder="kg" /></div>
+          <div className={styles.dos}>
+            <NumberField label={t("perfil.altura")} unit="cm" decimal value={String(p.heightCm ?? "")} onChange={set("heightCm")} />
+            <NumberField label={t("perfil.peso")} unit="kg" decimal value={String(p.weightKg ?? "")} onChange={set("weightKg")} />
           </div>
         </>
       ),
@@ -85,28 +93,28 @@ export default function PantallaPerfil({ existente, onGuardar, onVolver }) {
       valido: () => true,
       contenido: (
         <>
-          <Selector etiqueta={t("perfil.act_label")} v={p.activityLevel} set={set("activityLevel")} opciones={[
-            { v: "sedentary",  l: t("perfil.act.sedentary") },
-            { v: "light",      l: t("perfil.act.light") },
-            { v: "moderate",   l: t("perfil.act.moderate") },
-            { v: "high",       l: t("perfil.act.high") },
-            { v: "very_high",  l: t("perfil.act.very_high") },
+          <RadioCards label={t("perfil.act_label")} value={p.activityLevel} onChange={set("activityLevel")} options={[
+            { value: "sedentary", label: t("perfil.act.sedentary") },
+            { value: "light", label: t("perfil.act.light") },
+            { value: "moderate", label: t("perfil.act.moderate") },
+            { value: "high", label: t("perfil.act.high") },
+            { value: "very_high", label: t("perfil.act.very_high") },
           ]} />
-          <div style={{ display: "flex", gap: 10 }}>
-            <div style={{ flex: 1 }}><Campo etiqueta={t("perfil.dias")} v={p.exerciseDaysPerWeek} set={set("exerciseDaysPerWeek")} tipo="number" min="0" max="7" placeholder={t("perfil.dias_ph")} /></div>
-            <div style={{ flex: 1 }}><Campo etiqueta={t("perfil.min")} v={p.exerciseMinutesPerDay} set={set("exerciseMinutesPerDay")} tipo="number" min="0" max="300" placeholder={t("perfil.min_ph")} /></div>
+          <div className={styles.dos}>
+            <NumberField label={t("perfil.dias")} stepper min={0} max={7} value={String(p.exerciseDaysPerWeek ?? "")} onChange={set("exerciseDaysPerWeek")} placeholder={t("perfil.dias_ph")} />
+            <NumberField label={t("perfil.min")} unit="min" value={String(p.exerciseMinutesPerDay ?? "")} onChange={set("exerciseMinutesPerDay")} placeholder={t("perfil.min_ph")} />
           </div>
-          <Selector etiqueta={t("perfil.entrenamiento")} v={p.trainingType} set={set("trainingType")} opciones={[
-            { v: "none",        l: t("perfil.entren.none") },
-            { v: "strength",    l: t("perfil.entren.strength") },
-            { v: "hypertrophy", l: t("perfil.entren.hypertrophy") },
-            { v: "cardio",      l: t("perfil.entren.cardio") },
-            { v: "running",     l: t("perfil.entren.running") },
-            { v: "swimming",    l: t("perfil.entren.swimming") },
-            { v: "crossfit",    l: t("perfil.entren.crossfit") },
-            { v: "sports",      l: t("perfil.entren.sports") },
-            { v: "mixed",       l: t("perfil.entren.mixed") },
-            { v: "other",       l: t("perfil.entren.other") },
+          <RadioCards variant="chips" label={t("perfil.entrenamiento")} value={p.trainingType} onChange={set("trainingType")} options={[
+            { value: "none", label: t("perfil.entren.none") },
+            { value: "strength", label: t("perfil.entren.strength") },
+            { value: "hypertrophy", label: t("perfil.entren.hypertrophy") },
+            { value: "cardio", label: t("perfil.entren.cardio") },
+            { value: "running", label: t("perfil.entren.running") },
+            { value: "swimming", label: t("perfil.entren.swimming") },
+            { value: "crossfit", label: t("perfil.entren.crossfit") },
+            { value: "sports", label: t("perfil.entren.sports") },
+            { value: "mixed", label: t("perfil.entren.mixed") },
+            { value: "other", label: t("perfil.entren.other") },
           ]} />
         </>
       ),
@@ -117,22 +125,20 @@ export default function PantallaPerfil({ existente, onGuardar, onVolver }) {
       valido: () => true,
       contenido: (
         <>
-          <Selector etiqueta={t("perfil.obj_label")} v={p.goal} set={set("goal")} opciones={[
-            { v: "lose_fat",     l: t("perfil.obj.lose_fat") },
-            { v: "maintain",     l: t("perfil.obj.maintain") },
-            { v: "gain_muscle",  l: t("perfil.obj.gain_muscle") },
-            { v: "gain_weight",  l: t("perfil.obj.gain_weight") },
-            { v: "performance",  l: t("perfil.obj.performance") },
-            { v: "custom",       l: t("perfil.obj.custom") },
+          <RadioCards label={t("perfil.obj_label")} value={p.goal} onChange={set("goal")} options={[
+            { value: "lose_fat", label: t("perfil.obj.lose_fat") },
+            { value: "maintain", label: t("perfil.obj.maintain") },
+            { value: "gain_muscle", label: t("perfil.obj.gain_muscle") },
+            { value: "gain_weight", label: t("perfil.obj.gain_weight") },
+            { value: "performance", label: t("perfil.obj.performance") },
+            { value: "custom", label: t("perfil.obj.custom") },
           ]} />
-          <Selector etiqueta={t("perfil.ritmo")} v={p.targetSpeed} set={set("targetSpeed")} opciones={[
-            { v: "conservative", l: t("perfil.ritmo.conservative") },
-            { v: "normal",       l: t("perfil.ritmo.normal") },
-            { v: "aggressive",   l: t("perfil.ritmo.aggressive") },
+          <RadioCards label={t("perfil.ritmo")} value={p.targetSpeed} onChange={set("targetSpeed")} options={[
+            { value: "conservative", label: t("perfil.ritmo.conservative") },
+            { value: "normal", label: t("perfil.ritmo.normal") },
+            { value: "aggressive", label: t("perfil.ritmo.aggressive") },
           ]} />
-          <div style={{ background: T.accentBg, border: `1px solid ${T.accentBdr}`, borderRadius: 10, padding: "10px 14px", fontSize: 13, color: T.muted }}>
-            {t("perfil.info_cal")}
-          </div>
+          <p className={styles.info}><Info aria-hidden="true" />{t("perfil.info_cal")}</p>
         </>
       ),
     },
@@ -142,20 +148,16 @@ export default function PantallaPerfil({ existente, onGuardar, onVolver }) {
       valido: () => true,
       contenido: (
         <>
-          <Selector etiqueta={t("perfil.dieta_label")} v={p.dietPreference} set={set("dietPreference")} opciones={[
-            { v: "none",         l: t("dieta.none") },
-            { v: "high_protein", l: t("dieta.high_protein") },
-            { v: "low_carb",     l: t("dieta.low_carb") },
-            { v: "vegetarian",   l: t("dieta.vegetarian") },
-            { v: "vegan",        l: t("dieta.vegan") },
-            { v: "other",        l: t("dieta.other") },
+          <RadioCards variant="chips" label={t("perfil.dieta_label")} value={p.dietPreference} onChange={set("dietPreference")} options={[
+            { value: "none", label: t("dieta.none") },
+            { value: "high_protein", label: t("dieta.high_protein") },
+            { value: "low_carb", label: t("dieta.low_carb") },
+            { value: "vegetarian", label: t("dieta.vegetarian") },
+            { value: "vegan", label: t("dieta.vegan") },
+            { value: "other", label: t("dieta.other") },
           ]} />
-          <Campo
-            etiqueta={t("perfil.alergias")}
-            v={p.allergies} set={set("allergies")}
-            placeholder={t("perfil.alergias_ph")}
-            pista={t("perfil.alergias_pista")}
-          />
+          <TextField label={t("perfil.alergias")} value={p.allergies} onChange={(e) => set("allergies")(e.target.value)}
+            placeholder={t("perfil.alergias_ph")} hint={t("perfil.alergias_pista")} />
         </>
       ),
     },
@@ -185,36 +187,26 @@ export default function PantallaPerfil({ existente, onGuardar, onVolver }) {
     }
   };
 
+  const atras = paso > 0 ? () => setPaso(s => s - 1) : onVolver;
+  const progreso = Math.round(((paso + 1) / pasos.length) * 100);
+
   return (
-    <div style={{ minHeight: "100vh", background: T.bg, display: "flex", flexDirection: "column" }}>
-      <div style={{ padding: "20px 20px 0", display: "flex", alignItems: "center", gap: 12 }}>
-        <button
-          onClick={paso > 0 ? () => setPaso(s => s - 1) : onVolver}
-          aria-label={t("comun.volver")}
-          style={{ width: 34, height: 34, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: T.s2, border: `1px solid ${T.border}`, borderRadius: 10, color: T.muted, cursor: "pointer", padding: 0 }}>
-          <ChevronLeft size={18} />
-        </button>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 11, color: T.muted, fontWeight: 600, textTransform: "uppercase", letterSpacing: 1 }}>
-            {t("perfil.paso", { n: paso + 1, total: pasos.length })}
-          </div>
-          <h2 style={{ fontFamily: "'Sora',sans-serif", fontSize: 20, fontWeight: 700, color: T.text }}>{actual.titulo}</h2>
-        </div>
+    <div className={styles.pagina}>
+      <TopBar title={actual.titulo} subtitle={t("perfil.paso", { n: paso + 1, total: pasos.length })} onBack={atras} />
+      <div className={styles.progreso} role="progressbar" aria-label={t("perfil.progreso")} aria-valuemin={0} aria-valuemax={pasos.length} aria-valuenow={paso + 1}
+        aria-valuetext={t("perfil.paso", { n: paso + 1, total: pasos.length })}>
+        <span style={{ width: `${progreso}%` }} />
       </div>
-      <div style={{ padding: "12px 20px 4px", display: "flex", gap: 4 }}>
-        {pasos.map((_, i) => (
-          <div key={i} style={{ flex: 1, height: 3, borderRadius: 99, background: i <= paso ? T.accent : T.dim, transition: "background .3s" }} />
-        ))}
-      </div>
-      <p style={{ fontSize: 13, color: T.muted, padding: "6px 20px 0" }}>{actual.desc}</p>
-      <div style={{ flex: 1, padding: "16px 20px", overflowY: "auto" }}>
+      <div className={styles.contenido} key={paso}>
+        <p className={styles.desc}>{actual.desc}</p>
         {actual.contenido}
+        <div className={espacioActionBar} />
       </div>
-      <div style={{ padding: "0 20px 32px" }}>
-        <Boton onClick={handleSiguiente} disabled={!actual.valido()}>
+      <ActionBar>
+        <Button size="lg" onClick={handleSiguiente} disabled={!actual.valido()}>
           {esUltimo ? t("perfil.calcular") : t("perfil.continuar")}
-        </Boton>
-      </div>
+        </Button>
+      </ActionBar>
     </div>
   );
 }

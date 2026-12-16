@@ -1,0 +1,21 @@
+.pagina { display: flex; flex-direction: column; }
+.progreso { width: calc(100% - 2 * var(--margin-x)); max-width: calc(var(--content-max) - 2 * var(--margin-x)); margin: 0 auto; height: 6px; border-radius: var(--radius-full); background: var(--surface-3); overflow: hidden; }
+.progreso > span { display: block; height: 100%; background: var(--accent); border-radius: inherit; transition: width var(--dur-slow) var(--ease); }
+.contenido { display: flex; flex-direction: column; gap: var(--space-6); width: 100%; max-width: var(--content-max); margin: 0 auto; padding: var(--space-4) var(--margin-x) var(--space-8); }
+.desc { color: var(--text-secondary); }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); align-items: end; }
+.fecha { border: 0; padding: 0; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.legend { padding: 0; margin-bottom: var(--space-2); font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: var(--weight-semibold); }
+.fechaCampos { display: flex; align-items: center; gap: var(--space-2); }
+.fechaInput { width: 64px; min-height: var(--touch); text-align: center; background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); color: var(--text-primary); font-family: var(--font-display); font-size: var(--type-title-2-size); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+.anio { width: 96px; }
+.fechaInput:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.fechaInput[aria-invalid] { border-color: var(--danger); }
+.fechaInput::placeholder { color: var(--text-tertiary); font-weight: var(--weight-medium); }
+.barra { font-size: var(--type-title-2-size); font-weight: var(--weight-bold); color: var(--text-secondary); }
+.error { display: flex; align-items: center; gap: var(--space-2); color: var(--danger); font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: var(--weight-medium); }
+.error:empty { display: none; }
+.error svg { width: 16px; height: 16px; flex-shrink: 0; }
+.nota { font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--text-secondary); font-weight: var(--weight-medium); }
+.info { display: flex; gap: var(--space-2); align-items: flex-start; color: var(--text-secondary); font-size: var(--type-label-size); line-height: var(--type-label-line); }
+.info svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; stroke-width: 1.75; }

@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react";
-import { T } from "./theme.js";
 import { calcTargets, edadDesdeFecha } from "./lib/nutrition.js";
 import { sg, ss, hoy, limpiarComidasAntiguas, KEYS } from "./lib/storage.js";
 import { getApiKey, migrarModeloAuto } from "./lib/apiKey.js";
@@ -45,9 +44,9 @@ const PantallaPreparando    = lazy(() => import("./components/screens/PantallaPr
 function Cargando({ texto }) {
   const t = useT();
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh", flexDirection: "column", gap: 16 }}>
-      <div style={{ width: 36, height: 36, borderRadius: 99, border: `3px solid ${T.accentBdr}`, borderTopColor: T.accent, animation: "spin .8s linear infinite" }} />
-      <div style={{ color: T.muted, fontSize: 14 }}>{texto ?? t("app.cargando")}</div>
+    <div className="nai-cargando" role="status" aria-live="polite">
+      <span className="nai-spinner" aria-hidden="true" />
+      <span>{texto ?? t("app.cargando")}</span>
     </div>
   );
 }
@@ -365,7 +364,6 @@ export default function App() {
   const PESTANAS = ["dashboard", "summary", "analyze", "crear", "chat"];
   const mostrarNav = !!perfil && PESTANAS.includes(pantalla);
   // Pantallas ya rediseñadas (ancho completo); el resto mantiene su columna.
-  const REDISENADAS = ["dashboard", "analyze", "clarificacion", "resultado", "chat", "notificaciones", "summary", "crear", "cuenta", "ajustes", "comidasfijas"];
 
   const guardarBorrador = useCallback(b => { borradorAnalizar.current = b; }, []);
 
@@ -520,26 +518,20 @@ export default function App() {
     <BackContext.Provider value={registrarAtras}>
       <AppShell nav={mostrarNav && <BottomNav label={t("nav.principal")} items={itemsNav} active={PESTANAS.includes(pantalla) ? pantalla : null} onChange={navegar} />}>
         {actualizacion && !actuDescartada && pantalla !== "cargando" && (
-          <div style={{ position: "sticky", top: 0, zIndex: 300, background: T.accent, color: "#06080F", padding: "10px 14px", paddingTop: "calc(10px + env(safe-area-inset-top, 0px))", display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 14, fontWeight: 800 }}>{traducir("actualizar.titulo")}{actualizacion.version ? ` (v${actualizacion.version})` : ""}</div>
-              <div style={{ fontSize: 12, opacity: .85, lineHeight: 1.4 }}>{actualizacion.mensaje || traducir("actualizar.sub")}</div>
+          <div className="nai-actualizar" role="status">
+            <div className="nai-actualizar-textos">
+              <strong>{t("actualizar.titulo")}{actualizacion.version ? ` (v${actualizacion.version})` : ""}</strong>
+              <span>{actualizacion.mensaje || t("actualizar.sub")}</span>
             </div>
-            <button onClick={() => { try { window.open(actualizacion.url, "_system"); } catch { /* no-op */ } }}
-              style={{ flexShrink: 0, minHeight: 48, background: "#06080F", color: T.accent, border: "none", borderRadius: 12, padding: "8px 14px", fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
-              {traducir("actualizar.boton")}
+            <button type="button" className="nai-actualizar-boton" onClick={() => { try { window.open(actualizacion.url, "_system"); } catch { /* no-op */ } }}>
+              {t("actualizar.boton")}
             </button>
-            <button onClick={() => setActuDescartada(true)} aria-label={traducir("actualizar.cerrar")}
-              style={{ flexShrink: 0, width: 48, height: 48, background: "transparent", color: "#06080F", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <X size={20} aria-hidden="true" />
+            <button type="button" className="nai-actualizar-cerrar" onClick={() => setActuDescartada(true)} aria-label={t("actualizar.cerrar")}>
+              <X aria-hidden="true" />
             </button>
           </div>
         )}
-        {REDISENADAS.includes(pantalla) ? contenido : (
-          <div style={{ maxWidth: 430, margin: "0 auto", minHeight: "100vh", background: T.bg, position: "relative", color: T.text }}>
-            {contenido}
-          </div>
-        )}
+        {contenido}
       </AppShell>
       {/* Aviso breve: "Deshacer" tras borrar una comida o reiniciar el día; confirmación al guardar */}
       <Toast open={!!deshacer} message={deshacer?.texto} tone={deshacer?.tono || "info"}

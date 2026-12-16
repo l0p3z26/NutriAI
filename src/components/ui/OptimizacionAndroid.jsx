@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
-import { T } from "../../theme.js";
+import { Rocket, BatteryCharging, CheckCircle2, Circle } from "lucide-react";
 import { useT } from "../../lib/i18n.jsx";
+import Button from "./Button.jsx";
+import styles from "./OptimizacionAndroid.module.css";
 import {
   abrirInicioAutomatico, abrirAjustesBateria,
   bateriaSinRestricciones, getInicioMarcado, setInicioMarcado,
@@ -43,41 +45,28 @@ export default function OptimizacionAndroid({ onEstado }) {
   const pulsarBateria = async () => { await abrirAjustesBateria(); };
 
   const items = [
-    { emoji: "🚀", titulo: t("optim.inicio_titulo"), texto: t("optim.inicio_texto"), hecho: inicio, accion: pulsarInicio },
-    { emoji: "🔋", titulo: t("optim.bateria_titulo"), texto: t("optim.bateria_texto"), hecho: bateria, accion: pulsarBateria },
+    { icono: <Rocket />, titulo: t("optim.inicio_titulo"), texto: t("optim.inicio_texto"), hecho: inicio, accion: pulsarInicio },
+    { icono: <BatteryCharging />, titulo: t("optim.bateria_titulo"), texto: t("optim.bateria_texto"), hecho: bateria, accion: pulsarBateria },
   ];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <ul className={styles.lista}>
       {items.map((it) => (
-        <div key={it.titulo}
-          style={{ background: T.surf, border: `1px solid ${it.hecho ? T.accentBdr : T.border}`, borderRadius: 14, padding: 16 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-            <span style={{ fontSize: 20 }}>{it.emoji}</span>
-            <span style={{ flex: 1, fontSize: 15, fontWeight: 700, color: T.text }}>{it.titulo}</span>
-            <span style={{
-              fontSize: 11.5, fontWeight: 700, borderRadius: 8, padding: "4px 9px", whiteSpace: "nowrap",
-              background: it.hecho ? T.accentBg : T.s2,
-              border: `1px solid ${it.hecho ? T.accentBdr : T.border}`,
-              color: it.hecho ? T.accent : T.muted,
-            }}>
+        <li key={it.titulo} className={[styles.item, it.hecho && styles.hecho].filter(Boolean).join(" ")}>
+          <div className={styles.cab}>
+            <span className={styles.icono} aria-hidden="true">{it.icono}</span>
+            <span className={styles.titulo}>{it.titulo}</span>
+            <span className={styles.estado}>
+              {it.hecho ? <CheckCircle2 aria-hidden="true" /> : <Circle aria-hidden="true" />}
               {it.hecho ? t("optim.activado") : t("optim.pendiente")}
             </span>
           </div>
-          <p style={{ fontSize: 13, color: T.muted, lineHeight: 1.5, margin: "0 0 12px" }}>{it.texto}</p>
-          <button onClick={() => it.accion()}
-            style={{
-              display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
-              width: "100%", borderRadius: 10, padding: "10px", fontSize: 14, fontWeight: 700,
-              cursor: "pointer", fontFamily: "inherit",
-              background: it.hecho ? T.accent : "transparent",
-              color: it.hecho ? "#06080F" : T.text,
-              border: it.hecho ? "none" : `1px solid ${T.border}`,
-            }}>
-            {it.hecho ? `✓ ${t("optim.activado")}` : t("optim.activar")}
-          </button>
-        </div>
+          <p className={styles.texto}>{it.texto}</p>
+          <Button variant="secondary" fullWidth onClick={() => it.accion()}>
+            {it.hecho ? t("optim.activado") : t("optim.activar")}
+          </Button>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

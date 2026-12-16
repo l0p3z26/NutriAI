@@ -1,0 +1,7 @@
+.pagina { display: flex; flex-direction: column; }
+.contenido { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; max-width: var(--content-max); margin: 0 auto; padding: calc(var(--space-8) + var(--safe-top)) var(--margin-x) var(--space-8); }
+.icono { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: var(--radius-lg); background: var(--surface-2); margin-bottom: var(--space-2); }
+.icono svg { width: 28px; height: 28px; stroke-width: 1.75; }
+.titulo { font-family: var(--font-display); font-size: var(--type-title-1-size); line-height: var(--type-title-1-line); font-weight: var(--weight-bold); }
+.sub { color: var(--text-secondary); margin-bottom: var(--space-3); }
+.botones { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }
