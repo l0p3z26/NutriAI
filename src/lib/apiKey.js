@@ -178,22 +178,39 @@ export function traducirError(e) {
 // ── Validación con llamada de prueba real ────────────────────────────────────
 // Comprueba clave + modelo juntos con el menor gasto posible. NO usa el cliente
 // guardado: crea uno temporal con la clave candidata que aún no está persistida.
+// Si el modelo elegido está saturado (503), prueba los demás en silencio, igual
+// que hacen el Análisis y el Entrenador. Si TODOS responden saturados, la clave
+// se da por buena: un 503 llega después de autenticar, así que una clave mala
+// habría fallado antes con otro error (clave inválida).
+async function probarModelo(ai, model) {
+  await ai.models.generateContent({
+    model,
+    contents: [{ role: "user", parts: [{ text: "ping" }] }],
+    // Sin thinkingConfig: gemini-3.8-flash no deja desactivar el razonamiento
+    // y otros modelos rechazan thinkingBudget 0. Basta con que la llamada
+    // responda sin error; no hace falta que el texto llegue completo.
+    config: { maxOutputTokens: 64 },
+  });
+}
+
 export async function validarClaveYModelo({ apiKey, modelo }) {
   const clave = (apiKey || "").trim();
   if (!clave) return { ok: false, error: traducir("conexion.err_clave") };
-  const model = (modelo || "").trim() || MODELO_POR_DEFECTO;
-  try {
-    const ai = new GoogleGenAI({ apiKey: clave });
-    await ai.models.generateContent({
-      model,
-      contents: [{ role: "user", parts: [{ text: "ping" }] }],
-      // Sin thinkingConfig: gemini-3.8-flash no deja desactivar el razonamiento
-      // y otros modelos rechazan thinkingBudget 0. Basta con que la llamada
-      // responda sin error; no hace falta que el texto llegue completo.
-      config: { maxOutputTokens: 64 },
-    });
-    return { ok: true };
-  } catch (e) {
-    return { ok: false, error: traducirError(e) };
+  const elegido = (modelo || "").trim() || MODELO_POR_DEFECTO;
+  const ai = new GoogleGenAI({ apiKey: clave });
+  const otros = MODELOS_GEMINI.map((m) => m.v).filter((v) => v !== elegido && v !== MODELO_PERSONALIZADO);
+  let saturado = false;
+  for (const [i, model] of [elegido, ...otros].entries()) {
+    try {
+      await probarModelo(ai, model);
+      return { ok: true };
+    } catch (e) {
+      if (esErrorDeModeloSaturado(e)) { saturado = true; continue; }
+      // Cualquier otro error del modelo elegido (clave, modelo inexistente…) se
+      // muestra tal cual; en los de reserva solo importa si la clave es mala.
+      if (i === 0 || esErrorDeClave(e)) return { ok: false, error: traducirError(e) };
+    }
   }
+  // Todos saturados: la clave pasó la autenticación.
+  return saturado ? { ok: true, saturado: true } : { ok: false, error: traducir("err.validar_generico") };
 }
