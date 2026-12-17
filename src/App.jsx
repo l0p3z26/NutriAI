@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react";
 import { calcTargets, edadDesdeFecha } from "./lib/nutrition.js";
-import { sg, ss, hoy, limpiarComidasAntiguas, KEYS } from "./lib/storage.js";
+import { sg, ss, hoy, limpiarComidasAntiguas, guardarComidas, KEYS } from "./lib/storage.js";
 import { getApiKey, migrarModeloAuto } from "./lib/apiKey.js";
 import { getCoachNoLeido, marcarCoachNoLeido, marcarResumenPendiente, crearChatSobreResumen } from "./lib/coach.js";
 import { autoAnadirFrecuentes } from "./lib/comidasFijas.js";
@@ -293,17 +293,21 @@ export default function App() {
     setPantalla("dashboard");
   };
 
-  const guardarComida = async comida => {
+  // `foto`: miniatura (data URL) de la foto analizada, solo desde el Resultado.
+  // `vuelo`: rectángulo en pantalla de esa foto, para que vuele hasta Hoy.
+  const guardarComida = async (comida, { foto = null, vuelo = null } = {}) => {
     // El tipo de comida puede venir en el propio objeto (comida fija) o del
     // selector del análisis (tipoComida). El del objeto tiene prioridad.
-    const c = { ...comida, mealType: comida.mealType || tipoComida || null };
-    const nuevas = [...comidas, c];
-    setComidas(nuevas);
+    // Si se vuelve a guardar una comida que ya tenía foto, la conserva.
+    const c = { ...comida, mealType: comida.mealType || tipoComida || null, ...(foto ? { foto } : {}) };
     const todas = (await sg(KEYS.COMIDAS)) ?? [];
     const pasadas = todas.filter(m => new Date(m.createdAt).toDateString() !== hoy());
-    await ss(KEYS.COMIDAS, [...pasadas, ...nuevas]);
-    setRecienGuardada({ id: c.id, previas: comidas });   // Hoy la destaca al entrar
-    setAnalisis(null); setTipoComida(null); setPantalla("dashboard");
+    // Si la foto no cabe (almacenamiento lleno), la comida se guarda sin ella.
+    const guardadas = await guardarComidas([...pasadas, ...comidas, c], c.foto ? [c.id] : null);
+    const nueva = guardadas?.find(m => m.id === c.id) ?? c;
+    setComidas([...comidas, nueva]);
+    setRecienGuardada({ id: c.id, previas: comidas, vuelo: nueva.foto ? vuelo : null });   // Hoy la destaca al entrar
+    setAnalisis(null); setTipoComida(null); setDatosImagen(null); setPantalla("dashboard");
     setDeshacer({ texto: traducir("resultado.guardada"), tono: "success" });
   };
 
@@ -326,8 +330,9 @@ export default function App() {
     const todas = (await sg(KEYS.COMIDAS)) ?? [];
     const ids = new Set(todas.map(m => m.id));
     const repuestas = [...todas, ...quitadas.filter(m => !ids.has(m.id))].sort(porFecha);
-    await ss(KEYS.COMIDAS, repuestas);
-    setComidas(repuestas.filter(m => new Date(m.createdAt).toDateString() === hoy()));
+    // Se reponen tal cual, con su foto (si no cupiera, sin ella).
+    const guardadas = (await guardarComidas(repuestas, quitadas.map(m => m.id))) ?? repuestas;
+    setComidas(guardadas.filter(m => new Date(m.createdAt).toDateString() === hoy()));
   };
 
   const eliminarComida = async id => {
@@ -497,7 +502,7 @@ export default function App() {
         analisis={analisis}
         datosImagen={datosImagen}
         onReanalizar={nuevoAnalisis => setAnalisis(nuevoAnalisis)}
-        onGuardar={alimentos => guardarComida(alimentos ? { ...analisis, detectedFoods: alimentos } : analisis)}
+        onGuardar={(alimentos, extra) => guardarComida(alimentos ? { ...analisis, detectedFoods: alimentos } : analisis, extra)}
         onNuevaComida={() => { setDatosImagen(null); borradorAnalizar.current = null; setPantalla(origenResultado); }}
         onVolver={() => setPantalla(origenResultado)}
       />

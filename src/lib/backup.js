@@ -10,7 +10,7 @@
 //   - Web/Electron: descarga por blob (<a download>).
 // Importar: <input type="file"> en todas las plataformas (el WebView de Android
 //   también abre el selector de archivos).
-import { sg, ss, KEYS } from "./storage.js";
+import { sg, ss, guardarComidas, KEYS } from "./storage.js";
 import { traducir } from "./i18n.jsx";
 
 // Categorías seleccionables al exportar. El usuario decide qué incluir. Las
@@ -58,7 +58,13 @@ export async function restaurarBackup(obj) {
   const d = obj.datos;
   const restauradas = [];
   for (const k of TODAS_CLAVES) {
-    if (k in d && d[k] != null) { await ss(k, d[k]); restauradas.push(k); }
+    if (!(k in d) || d[k] == null) continue;
+    // Las comidas pueden traer miniaturas (campo opcional `foto`, desde la
+    // fase 6; las copias antiguas no lo tienen). Si no caben, se restauran sin
+    // ellas antes que perder las comidas.
+    if (k === KEYS.COMIDAS && Array.isArray(d[k])) await guardarComidas(d[k]);
+    else await ss(k, d[k]);
+    restauradas.push(k);
   }
   if (restauradas.length === 0) {
     throw new Error(traducir("backup.sin_datos"));

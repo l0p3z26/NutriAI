@@ -48,14 +48,49 @@ export const sg = async (k) => {
   } catch { return null; }
 };
 
+// Devuelve true si se guardó y false si no (p. ej. almacenamiento lleno). Quien
+// no mire el resultado sigue funcionando como antes.
 export const ss = async (k, v) => {
   try {
-    if (tieneBridge()) { await window.nutriai.storageSet(k, v); return; }
+    if (tieneBridge()) { await window.nutriai.storageSet(k, v); return true; }
     localStorage.setItem(k, JSON.stringify(v));
-  } catch {}
+    return true;
+  } catch { return false; }
 };
 
 export const hoy = () => new Date().toDateString();
+
+// ── Fotos de las comidas ────────────────────────────────────────────────────
+// Las comidas analizadas con foto guardan una miniatura (campo opcional `foto`,
+// data URL JPEG de unos 8 KB de media con fotos reales; ver lib/image.js). El almacenamiento del WebView
+// tiene un límite (unos 5 millones de caracteres), así que solo se conservan
+// las MAX_FOTOS miniaturas más recientes: a las comidas más antiguas se les
+// quita la foto (la comida sigue entera) y se ven con el icono de siempre.
+export const MAX_FOTOS = 120;
+
+const sinFoto = (m) => { const { foto, ...resto } = m; return resto; };
+
+function recortarFotos(lista) {
+  const conFoto = lista.filter((m) => m.foto).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  if (conFoto.length <= MAX_FOTOS) return lista;
+  const quitar = new Set(conFoto.slice(MAX_FOTOS).map((m) => m.id));
+  return lista.map((m) => (quitar.has(m.id) ? sinFoto(m) : m));
+}
+
+// Guarda la lista completa de comidas. Si no cabe (almacenamiento lleno),
+// vuelve a intentarlo sin las miniaturas de `idsSinFoto` (o sin ninguna si no
+// se indica): la comida se guarda igualmente, sin su foto. Devuelve la lista
+// que quedó guardada, o null si ni así cupo (como antes, no se guarda nada).
+export async function guardarComidas(lista, idsSinFoto = null) {
+  const recortada = recortarFotos(lista);
+  if (await ss(KEYS.COMIDAS, recortada)) return recortada;
+  const quitar = (m) => m.foto && (!idsSinFoto || idsSinFoto.includes(m.id));
+  if (!recortada.some(quitar)) return null;
+  const ligera = recortada.map((m) => (quitar(m) ? sinFoto(m) : m));
+  if (await ss(KEYS.COMIDAS, ligera)) return ligera;
+  if (idsSinFoto) return guardarComidas(lista.map((m) => (m.foto ? sinFoto(m) : m)));
+  return null;
+}
 
 // Elimina comidas con más de 90 días y persiste el resultado si hubo cambios.
 // Devuelve la lista ya depurada de comidas "recientes".
@@ -64,8 +99,8 @@ export async function limpiarComidasAntiguas() {
   const corte = new Date();
   corte.setDate(corte.getDate() - 90);
   corte.setHours(0, 0, 0, 0);
-  const recientes = todas.filter(m => new Date(m.createdAt) >= corte);
-  if (todas.length !== recientes.length) {
+  const recientes = recortarFotos(todas.filter(m => new Date(m.createdAt) >= corte));
+  if (todas.length !== recientes.length || recientes.some((m, i) => m !== todas[i])) {
     await ss(KEYS.COMIDAS, recientes);
   }
   return recientes;

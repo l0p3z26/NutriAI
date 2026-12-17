@@ -1,19 +1,32 @@
-// Fila densa de una comida: icono, nombre, kcal; hora y macros debajo.
-// `nueva`: recién guardada (entra con un destello).
+// Fila densa de una comida: foto (o icono del tipo), nombre, kcal; hora y
+// macros debajo. `nueva`: recién guardada (destello y, si tiene foto y se sabe
+// de dónde viene, la foto vuela hasta aquí desde el Resultado).
+import { useLayoutEffect, useRef } from "react";
 import { useT, useIdioma } from "../../../lib/i18n.jsx";
+import { volarFoto } from "../../../lib/motion.js";
 import FoodImage from "../../ui/FoodImage.jsx";
 import MealTypeIcon from "../../ui/MealTypeIcon.jsx";
 import styles from "./HoyVista.module.css";
 
 const r = (n) => (Number.isFinite(Number(n)) ? Math.round(Number(n)) : 0);
+// Comidas cuya foto ya ha volado (StrictMode monta dos veces en desarrollo).
+const voladas = new Set();
 
-export default function ComidaFila({ comida: m, onClick, nueva = false }) {
+export default function ComidaFila({ comida: m, onClick, nueva = false, vuelo = null }) {
   const t = useT();
   const { locale } = useIdioma();
   const nf = new Intl.NumberFormat(locale);
+  const foto = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!nueva || !vuelo || !m.foto || voladas.has(m.id)) return;
+    voladas.add(m.id);
+    volarFoto({ src: m.foto, desde: vuelo, destino: foto.current });
+  }, [nueva, vuelo, m.foto, m.id]);
+
   return (
     <button type="button" className={[styles.fila, nueva && "nai-destacada"].filter(Boolean).join(" ")} onClick={onClick}>
-      <FoodImage size={44} rounded="md" icon={<MealTypeIcon type={m.mealType} />} />
+      <FoodImage ref={foto} src={m.foto || undefined} size={44} rounded="md" icon={<MealTypeIcon type={m.mealType} />} />
       <span className={styles.filaTextos}>
         <span className={styles.filaArriba}>
           <span className={styles.nombre}>{m.mealName}</span>

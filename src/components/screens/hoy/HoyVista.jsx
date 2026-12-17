@@ -122,7 +122,8 @@ export default function HoyVista({
               <ul className={[styles.lista, !nuevaId && "nai-escalonada"].filter(Boolean).join(" ")}>
                 {g.items.map((m) => (
                   <li key={m.id}>
-                    <ComidaFila comida={m} onClick={() => setDetalleId(m.id)} nueva={m.id === nuevaId} />
+                    <ComidaFila comida={m} onClick={() => setDetalleId(m.id)}
+                      nueva={m.id === nuevaId} vuelo={m.id === nuevaId ? recienGuardada?.vuelo : null} />
                   </li>
                 ))}
               </ul>

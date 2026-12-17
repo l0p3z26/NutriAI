@@ -5,11 +5,12 @@
 // guardar sin perder lo editado). Cambia la jerarquía: foto, nombre y
 // confianza; calorías grandes y reparto de macros; alimentos como filas que se
 // editan en una hoja; notas plegadas; Guardar fijo abajo.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, Pencil, Trash2, Sparkles, AlertCircle, Target, HeartPulse } from "lucide-react";
 import { useT, useIdioma } from "../../lib/i18n.jsx";
 import { analizarIA } from "../../lib/ai.js";
 import { describirError } from "../../lib/errores.js";
+import { crearMiniatura } from "../../lib/image.js";
 import TopBar from "../ui/TopBar.jsx";
 import Contador from "../ui/Contador.jsx";
 import Card from "../ui/Card.jsx";
@@ -58,9 +59,24 @@ export default function PantallaResultado({ analisis: a, datosImagen, onReanaliz
     setEditandoIdx(null);
   };
 
+  // Miniatura de la foto para guardarla con la comida: se prepara en cuanto se
+  // abre el Resultado, para que Guardar no tenga que esperar.
+  const fotoRef = useRef(null);
+  const miniatura = useRef(null);
+  useEffect(() => {
+    miniatura.current = datosImagen?.b64
+      ? crearMiniatura(`data:${datosImagen.mime || "image/jpeg"};base64,${datosImagen.b64}`)
+      : null;
+  }, [datosImagen?.b64, datosImagen?.mime]);
+
   // Guardar nunca descarta lo corregido: se guarda la lista de alimentos tal
   // como está en pantalla (incluida una edición abierta sin confirmar).
-  const guardar = () => onGuardar(editandoIdx === null ? alimentos : conEdicion(alimentos));
+  const guardar = async () => {
+    const lista = editandoIdx === null ? alimentos : conEdicion(alimentos);
+    const foto = miniatura.current ? await miniatura.current : null;
+    const vuelo = fotoRef.current?.getBoundingClientRect() ?? null;
+    onGuardar(lista, { foto, vuelo });
+  };
 
   const eliminarAlimento = (i) => {
     setAlimentos(prev => prev.filter((_, idx) => idx !== i));
@@ -113,7 +129,7 @@ export default function PantallaResultado({ analisis: a, datosImagen, onReanaliz
 
       <div className={`${styles.contenido} nai-entra`}>
         <header className={styles.cabecera}>
-          {foto && <FoodImage src={foto} alt={a.mealName} ratio="16 / 9" />}
+          {foto && <FoodImage ref={fotoRef} src={foto} alt={a.mealName} ratio="16 / 9" />}
           <div className={styles.nombreFila}>
             <h2 className={styles.nombre}>{a.mealName}</h2>
             <ConfidenceBadge level={a.confidence} />

@@ -43,3 +43,32 @@ export function comprimirImagen(file) {
     reader.readAsDataURL(file);
   });
 }
+
+// ── Miniatura para guardar con la comida ─────────────────────────────────────
+// Al guardar una comida analizada con foto se guarda, dentro de la propia
+// comida (campo opcional `foto`), una miniatura JPEG pequeña como data URL:
+// lado mayor 360 px y calidad 0,7 (de media unos 8 KB, máx. ~15 KB medido con fotos reales). Se hace a partir de la
+// imagen de 1024 px que ya se envió a la IA (no cambia nada de ese envío).
+export const LADO_MINIATURA = 360;
+export const CALIDAD_MINIATURA = 0.7;
+
+export function crearMiniatura(src, { lado = LADO_MINIATURA, calidad = CALIDAD_MINIATURA } = {}) {
+  return new Promise((resolve) => {
+    if (!src || typeof document === "undefined") return resolve(null);
+    const img = new Image();
+    img.onerror = () => resolve(null);
+    img.onload = () => {
+      try {
+        const k = Math.min(1, lado / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * k));
+        canvas.height = Math.max(1, Math.round(img.height * k));
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", calidad));
+      } catch { resolve(null); }
+    };
+    img.src = src;
+  });
+}

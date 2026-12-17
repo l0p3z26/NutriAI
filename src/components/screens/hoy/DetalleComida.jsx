@@ -1,10 +1,11 @@
-// Hoja con el detalle de una comida: tipo, hora, confianza, cifras, nota,
+// Hoja con el detalle de una comida: foto (si se guardó), tipo, hora, confianza, cifras, nota,
 // saciedad y eliminar (la app ofrece "Deshacer" después).
 import { Trash2 } from "lucide-react";
 import { useT, useIdioma } from "../../../lib/i18n.jsx";
 import BottomSheet from "../../ui/BottomSheet.jsx";
 import Button from "../../ui/Button.jsx";
 import ConfidenceBadge from "../../ui/ConfidenceBadge.jsx";
+import FoodImage from "../../ui/FoodImage.jsx";
 import MealTypeIcon from "../../ui/MealTypeIcon.jsx";
 import SatietyPicker from "../../ui/SatietyPicker.jsx";
 import styles from "./HoyVista.module.css";
@@ -25,6 +26,7 @@ export default function DetalleComida({ comida: detalle, onClose, onEliminar, on
       )}>
       {detalle && (
         <div className={styles.detalle}>
+          {detalle.foto && <FoodImage src={detalle.foto} alt={detalle.mealName} ratio="16 / 9" />}
           <div className={styles.detalleMeta}>
             {detalle.mealType && <span className={styles.tipo}><MealTypeIcon type={detalle.mealType} size={16} />{t(`comida.tipo.${detalle.mealType}`)}</span>}
             <span className={styles.metaHora}>{new Date(detalle.createdAt).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}</span>

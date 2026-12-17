@@ -6,7 +6,7 @@ import { useState, useRef } from "react";
 import { Upload, Download, Inbox, FileUp } from "lucide-react";
 import { useT, useIdioma } from "../../lib/i18n.jsx";
 import { calcConsumido } from "../../lib/nutrition.js";
-import { sg, ss, KEYS } from "../../lib/storage.js";
+import { sg, ss, guardarComidas, KEYS } from "../../lib/storage.js";
 import TopBar from "../ui/TopBar.jsx";
 import Card from "../ui/Card.jsx";
 import MacroBar from "../ui/MacroBar.jsx";
@@ -71,7 +71,9 @@ export default function PantallaRegistro({ comidas, objetivos, onEliminar, onFee
     try {
       await ss(KEYS.PERFIL,   datos.perfil);
       await ss(KEYS.OBJETIVOS, datos.objetivos);
-      await ss(KEYS.COMIDAS,  datos.comidas ?? []);
+      // Con miniaturas que no caben, se importan las comidas sin ellas.
+      if (Array.isArray(datos.comidas)) await guardarComidas(datos.comidas);
+      else await ss(KEYS.COMIDAS, datos.comidas ?? []);
       setImportOk(true);
       setTimeout(() => window.location.reload(), 1200);
     } catch (e) {
