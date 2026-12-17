@@ -11,7 +11,7 @@ import { useT, useIdioma } from "../../lib/i18n.jsx";
 import { useAtras } from "../../lib/back.jsx";
 import { traducirError } from "../../lib/apiKey.js";
 import {
-  getConversaciones, crearConversacion, borrarConversacion, enviarMensajeCoach,
+  getConversaciones, getPreparacionEnCurso, crearConversacion, borrarConversacion, enviarMensajeCoach,
 } from "../../lib/coach.js";
 import TopBar from "../ui/TopBar.jsx";
 import Button from "../ui/Button.jsx";
@@ -33,6 +33,8 @@ export default function PantallaChat({ perfil, objetivos, comidas, convInicial, 
   const [error, setError] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [aBorrar, setABorrar] = useState(null);   // id pendiente de confirmar
+  // El saludo inicial puede estar preparándose aún en segundo plano (alta).
+  const [saludoEnCamino, setSaludoEnCamino] = useState(() => !!getPreparacionEnCurso());
   const finRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -61,6 +63,14 @@ export default function PantallaChat({ perfil, objetivos, comidas, convInicial, 
       }
       setCargando(false);
     })();
+    const prep = getPreparacionEnCurso();
+    let vivo = true;
+    if (prep) prep.catch(() => {}).finally(async () => {
+      if (!vivo) return;
+      setSaludoEnCamino(false);
+      setConvs(await getConversaciones());
+    });
+    return () => { vivo = false; };
   }, []);
 
   const irAlFinal = useCallback(() => { finRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, []);
@@ -121,6 +131,11 @@ export default function PantallaChat({ perfil, objetivos, comidas, convInicial, 
             <div className={styles.cargando} aria-busy="true" aria-label={t("comun.cargando")}>
               <Skeleton variant="rect" /><Skeleton variant="rect" />
             </div>
+          ) : convs.length === 0 && saludoEnCamino ? (
+            <Card><div className={styles.saludoEnCamino} role="status">
+              <span className={styles.puntos} aria-hidden="true"><span /><span /><span /></span>
+              {t("chat.preparando_saludo")}
+            </div></Card>
           ) : convs.length === 0 ? (
             <Card><EmptyState icon={<Dumbbell />} title={t("chat.vacio_titulo")}>{t("chat.vacio_sub")}</EmptyState></Card>
           ) : (

@@ -243,6 +243,7 @@ export async function enviarMensajeCoach(convId, mensajeUsuario, { perfil, objet
 // ningún modelo (eso no existe con Gemini), sino que construye su ficha inicial
 // del usuario y deja un saludo. Es la versión honesta de "configurar tu asesor".
 export async function prepararEntrenador({ perfil, objetivos }) {
+  const inicio = Date.now();
   const memoria = await getMemoria();
   const contexto = construirContexto({ perfil, objetivos, comidasHoy: [], memoria, socialSemana: 0 });
 
@@ -255,13 +256,35 @@ export async function prepararEntrenador({ perfil, objetivos }) {
   const res = await chatCoach({ systemPrompt: `${SYSTEM_COACH}\n\n${contexto}`, contents, maxOutputTokens: 8192 });
   if (res.memory_add?.length) await anadirNotas(res.memory_add);
 
-  // Sembramos el saludo como una conversación de bienvenida (si aún no hay ninguna).
+  // Sembramos el saludo como una conversación de bienvenida si aún no había
+  // ninguna al empezar (como antes). Como ahora se prepara en segundo plano, el
+  // usuario puede haber abierto ya un chat mientras tanto: eso no lo impide.
   const convs = await getConversaciones();
-  if (res.reply && convs.length === 0) {
+  if (res.reply && convs.every((c) => c.creado >= inicio)) {
     await crearConversacion({ titulo: traducir("chat.bienvenida"), mensajeCoach: res.reply });
+    await marcarCoachNoLeido();
   }
   return res.reply;
 }
+
+// La preparación ya no bloquea el alta: se lanza al llegar a "Preparando" y
+// sigue en segundo plano aunque el usuario pulse Continuar. Una sola en curso
+// a la vez (si se pide otra mientras tanto, se devuelve la misma promesa), así
+// el saludo y las notas de memoria no se duplican. Si falla, se puede volver a
+// intentar más tarde (no se reintenta sola: la ficha se construye con el uso).
+let _preparacion = null;
+export function prepararEntrenadorEnSegundoPlano({ perfil, objetivos }) {
+  if (!_preparacion) {
+    _preparacion = prepararEntrenador({ perfil, objetivos })
+      .catch((e) => { console.warn("[NutriAI] No se pudo preparar el entrenador:", e?.message || e); throw e; })
+      .finally(() => { _preparacion = null; });
+    _preparacion.catch(() => {});   // nadie tiene por qué esperarla
+  }
+  return _preparacion;
+}
+// La preparación en curso (o null): el Entrenador la usa para decir que el
+// saludo está en camino y mostrarlo cuando llegue.
+export const getPreparacionEnCurso = () => _preparacion;
 
 // ── Notificaciones del entrenador (buzón de resúmenes) ───────────────────────
 // Los RESÚMENES son avisos proactivos del entrenador (no conversaciones): viven

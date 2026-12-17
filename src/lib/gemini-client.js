@@ -140,7 +140,7 @@ function clientPara(apiKey) {
 //  · clave INVÁLIDA        → la marca inválida y prueba la siguiente.
 //  · otro error            → se propaga (no rota).
 // Si no queda ninguna clave usable, lanza un error claro y avisa a la app.
-async function conRotacion(fn) {
+async function conRotacion(fn, signal) {
   let ultimo = null;
   for (let i = 0; i < 50; i++) {
     const apiKey = await getActiveApiKey();
@@ -155,6 +155,7 @@ async function conRotacion(fn) {
       return await fn(clientPara(apiKey));
     } catch (e) {
       ultimo = e;
+      if (signal?.aborted) throw e;   // cancelado o relevado por otro intento: no rotar
       if (esErrorDeCuota(e)) { await marcarAgotada(apiKey); continue; }
       if (esErrorDeClave(e)) { await marcarInvalida(apiKey); continue; }
       console.error("[NutriAI] Error de la API de Gemini:", e?.message || String(e));
@@ -164,32 +165,105 @@ async function conRotacion(fn) {
   throw ultimo || new Error(traducir("err.todas_agotadas"));
 }
 
-// ── Cambio de modelo automático y silencioso (alta demanda) ─────────────────
+// ── Cambio de modelo automático y silencioso (alta demanda) y tiempos ────────
 // El modelo predeterminado es SIEMPRE el que el usuario eligió en Ajustes →
 // Conectar IA (getModelo()). Pero si Google devuelve que ESE modelo está
-// saturado (503/UNAVAILABLE, no un problema de la clave), reintentamos la MISMA
+// saturado (503/UNAVAILABLE, no un problema de la clave), se repite la MISMA
 // petición con otro modelo del catálogo, sin avisar al usuario ni tocar su
-// preferencia guardada — solo afecta a esta llamada puntual. Se aplica a TODAS
-// las llamadas con salida estructurada: Análisis, Comidas frecuentes (reusa
-// analizarComida), Despensa, Crear comidas y Entrenador.
-async function conFallbackModelo(ejecutar) {
+// preferencia guardada — solo afecta a esta llamada puntual.
+//
+// Medido en la fase 6: lo que más tarda no es la IA "pensando", sino la cola de
+// Google cuando un modelo va cargado (respuestas de 80 a 190 s, y alguna que no
+// llega nunca). Por eso, además del 503, hay un RELEVO: si el modelo elegido no
+// ha contestado en `relevo` ms, se lanza la misma petición con el siguiente
+// modelo SIN cancelar la primera; gana la que llegue antes y la otra se
+// cancela. Y un LÍMITE total: pasado ese tiempo se deja de esperar y se da un
+// error claro (antes se podía esperar indefinidamente). `signal` permite
+// cancelar desde la interfaz (p. ej. «Cancelar» en el análisis).
+export const TIEMPOS = {
+  analisis: { relevo: 20000, limite: 90000 },
+  entrenador: { relevo: 15000, limite: 75000 },
+  recetas: { relevo: 40000, limite: 150000 },
+};
+
+export function errorCancelado() {
+  const e = new Error(traducir("err.cancelado"));
+  e.name = "AbortError";
+  return e;
+}
+export const esCancelacion = (e) => e?.name === "AbortError" && e?.message === traducir("err.cancelado");
+
+async function conCarrera(ejecutar, { relevo, limite, signal, alRelevo } = TIEMPOS.analisis) {
   const elegido = await getModelo();
   const otros = MODELOS_GEMINI.map((m) => m.v).filter((v) => v !== elegido && v !== MODELO_PERSONALIZADO);
   const candidatos = [elegido, ...otros];
-  let ultimo = null;
-  for (const modelo of candidatos) {
-    try {
-      return await ejecutar(modelo);
-    } catch (e) {
-      ultimo = e;
-      if (esErrorDeModeloSaturado(e) && modelo !== candidatos[candidatos.length - 1]) {
-        console.warn(`[NutriAI] Modelo "${modelo}" saturado, probando con otro en silencio…`);
-        continue;
+  return new Promise((resolve, reject) => {
+    let siguiente = 0, activos = 0, terminado = false;
+    const controles = [];
+    let tRelevo = null;
+    const acabar = (fn, valor) => {
+      if (terminado) return;
+      terminado = true;
+      clearTimeout(tRelevo); clearTimeout(tLimite);
+      signal?.removeEventListener("abort", alCancelar);
+      controles.forEach((c) => c.abort());
+      fn(valor);
+    };
+    const alCancelar = () => acabar(reject, errorCancelado());
+    const lanzar = () => {
+      if (terminado || siguiente >= candidatos.length) return false;
+      const modelo = candidatos[siguiente++];
+      const ctl = new AbortController();
+      controles.push(ctl);
+      activos++;
+      clearTimeout(tRelevo);
+      if (siguiente < candidatos.length && relevo) {
+        tRelevo = setTimeout(() => {
+          console.warn(`[NutriAI] "${modelo}" tarda más de ${relevo / 1000} s; pruebo también otro modelo en paralelo…`);
+          if (lanzar()) alRelevo?.();
+        }, relevo);
       }
-      throw e;
+      ejecutar(modelo, ctl.signal).then((r) => acabar(resolve, r), (e) => {
+        activos--;
+        if (terminado) return;
+        if (esErrorDeModeloSaturado(e)) {
+          console.warn(`[NutriAI] Modelo "${modelo}" saturado, probando con otro en silencio…`);
+          if (lanzar()) return;
+        }
+        if (activos > 0) return;   // aún hay otro intento en marcha: se espera a ese
+        acabar(reject, e);
+      });
+      return true;
+    };
+    const tLimite = limite ? setTimeout(() => acabar(reject, new Error(traducir("err.tiempo_agotado"))), limite) : null;
+    if (signal?.aborted) { acabar(reject, errorCancelado()); return; }
+    signal?.addEventListener("abort", alCancelar);
+    lanzar();
+  });
+}
+
+// ── Razonamiento ("thinking") ────────────────────────────────────────────────
+// Los Gemini 3.x razonan por defecto antes de responder. Para el entrenador se
+// pide nivel bajo (thinkingLevel LOW): medido, quita los ~500 tokens de
+// razonamiento sin cambiar la respuesta. NB: con salida estructurada algunos
+// modelos rechazan ciertos niveles (MINIMAL) o el budget 0; si un modelo
+// rechaza LOW, se anota en memoria y se repite la llamada sin thinkingConfig
+// (como antes), así nunca falla por esto.
+const sinNivelBajo = new Set();
+const esErrorDeRazonamiento = (e) => /thinking/i.test(e?.message || "") && /invalid_argument|not supported|\b400\b/i.test(e?.message || "");
+
+async function generar(ai, { modelo, contents, config, pensar, signal }) {
+  const base = { ...config, abortSignal: signal };
+  if (pensar === "bajo" && !sinNivelBajo.has(modelo)) {
+    try {
+      return await ai.models.generateContent({ model: modelo, contents, config: { ...base, thinkingConfig: { thinkingLevel: "LOW" } } });
+    } catch (e) {
+      if (!esErrorDeRazonamiento(e)) throw e;
+      sinNivelBajo.add(modelo);
+      console.warn(`[NutriAI] "${modelo}" no admite thinkingLevel LOW con salida estructurada; sigo sin él.`);
     }
   }
-  throw ultimo;
+  return ai.models.generateContent({ model: modelo, contents, config: base });
 }
 
 // Si Gemini corta la respuesta a mitad de generar el JSON (p. ej. por gastar el
@@ -203,7 +277,7 @@ export function rescatarReply(texto) {
   return m[1].replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\\\\/g, "\\");
 }
 
-async function llamarGeminiJSON({ systemPrompt, parts, schema, maxOutputTokens = 8192 }) {
+async function llamarGeminiJSON({ systemPrompt, parts, schema, maxOutputTokens = 8192, pensar = null, tiempos = TIEMPOS.analisis, signal, alRelevo }) {
   const config = {
     // Directiva de idioma para que la IA responda en el idioma del usuario.
     systemInstruction: `${systemPrompt} ${getInstruccionIdiomaIA()}`,
@@ -214,11 +288,9 @@ async function llamarGeminiJSON({ systemPrompt, parts, schema, maxOutputTokens =
     // (INVALID_ARGUMENT) desactivar el "thinking" (budget 0) cuando se pide
     // salida estructurada (responseSchema). Dejamos que el modelo decida.
   };
-  const response = await conFallbackModelo((modelo) => conRotacion((ai) => ai.models.generateContent({
-    model: modelo,
-    contents: [{ role: "user", parts }],
-    config,
-  })));
+  const response = await conCarrera((modelo, sig) => conRotacion((ai) => generar(ai, {
+    modelo, contents: [{ role: "user", parts }], config, pensar, signal: sig,
+  }), sig), { ...tiempos, signal, alRelevo });
 
   const texto = response.text;
   const finishReason = response.candidates?.[0]?.finishReason;
@@ -251,20 +323,20 @@ const COACH_SCHEMA = {
 };
 
 // `contents` es el historial multi-turno de Gemini: [{ role:"user"|"model", parts:[{text}] }].
-export async function chatCoach({ systemPrompt, contents, maxOutputTokens = 8192 }) {
+export async function chatCoach({ systemPrompt, contents, maxOutputTokens = 8192, signal }) {
   const config = {
     systemInstruction: `${systemPrompt} ${getInstruccionIdiomaIA()}`,
     responseMimeType: "application/json",
     responseSchema: COACH_SCHEMA,
+    // El tope no cambia la velocidad (es un máximo, no una reserva); se deja
+    // holgado por si un modelo no admite el razonamiento bajo y razona más.
     maxOutputTokens,
-    // Sin thinkingConfig: Gemini 3.x rechaza budget 0 con salida estructurada.
   };
-  // El entrenador SIEMPRE admite el cambio silencioso de modelo por alta demanda.
-  const response = await conFallbackModelo((modelo) => conRotacion((ai) => ai.models.generateContent({
-    model: modelo,
-    contents,
-    config,
-  })));
+  // El entrenador SIEMPRE admite el cambio silencioso de modelo por alta demanda,
+  // con relevo y límite de tiempo, y razona en nivel bajo.
+  const response = await conCarrera((modelo, sig) => conRotacion((ai) => generar(ai, {
+    modelo, contents, config, pensar: "bajo", signal: sig,
+  }), sig), { ...TIEMPOS.entrenador, signal });
 
   const texto = response.text;
   const finishReason = response.candidates?.[0]?.finishReason;
@@ -286,7 +358,7 @@ export async function chatCoach({ systemPrompt, contents, maxOutputTokens = 8192
   }
 }
 
-export async function analizarComida({ b64, mime, nota, macrosUsuario }) {
+export async function analizarComida({ b64, mime, nota, macrosUsuario, signal, alRelevo }) {
   const notaStr = nota ? `\nNota del usuario: "${nota}"` : "";
 
   let macroPartes = [];
@@ -316,6 +388,9 @@ Reglas: sé honesto sobre la incertidumbre. Menciona calorías ocultas (aceite, 
     parts,
     schema: MEAL_SCHEMA,
     maxOutputTokens: 8192,
+    tiempos: TIEMPOS.analisis,
+    signal,
+    alRelevo,
   });
 }
 
@@ -352,6 +427,7 @@ Reglas: respeta alergias y preferencias del usuario si se indican. No inventes p
     parts,
     schema: RECETAS_SCHEMA,
     maxOutputTokens: 16384,
+    tiempos: TIEMPOS.recetas,
   });
 
   return Array.isArray(p.suggestions) ? p.suggestions : [];
@@ -383,6 +459,7 @@ Reglas: respeta estrictamente el tipo de dieta y los ingredientes a evitar. Que 
     parts: [{ text: prompt }],
     schema: RECETAS_SCHEMA,
     maxOutputTokens: 16384,
+    tiempos: TIEMPOS.recetas,
   });
 
   return Array.isArray(p.suggestions) ? p.suggestions : [];

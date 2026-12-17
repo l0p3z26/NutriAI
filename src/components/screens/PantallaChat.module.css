@@ -40,3 +40,4 @@
 .enviarOn { animation: listo var(--dur-enter) var(--ease-emph);
    background: var(--accent) !important; color: var(--on-accent) !important; border-color: var(--accent) !important; }
 @keyframes listo { from { transform: scale(var(--scale-pop)); } }
+.saludoEnCamino { display: flex; align-items: center; gap: var(--space-3); color: var(--text-secondary); }
