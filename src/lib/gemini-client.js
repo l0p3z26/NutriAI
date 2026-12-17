@@ -181,7 +181,7 @@ async function conRotacion(fn, signal) {
 // error claro (antes se podía esperar indefinidamente). `signal` permite
 // cancelar desde la interfaz (p. ej. «Cancelar» en el análisis).
 export const TIEMPOS = {
-  analisis: { relevo: 20000, limite: 90000 },
+  analisis: { relevo: 6000, limite: 60000 },
   entrenador: { relevo: 15000, limite: 75000 },
   recetas: { relevo: 40000, limite: 150000 },
 };
@@ -377,7 +377,7 @@ export async function analizarComida({ b64, mime, nota, macrosUsuario, signal, a
 
   const prompt = `${contexto}
 
-Reglas: sé honesto sobre la incertidumbre. Menciona calorías ocultas (aceite, salsas, rebozados, métodos de cocción). Usa la descripción del usuario para mejorar la estimación. Sin consejos médicos.`;
+Reglas: sé honesto sobre la incertidumbre. Menciona calorías ocultas (aceite, salsas, rebozados, métodos de cocción). Usa la descripción del usuario para mejorar la estimación. Sin consejos médicos. Sé conciso: "summary" de una sola frase y, como mucho, 2 notas cortas en cada lista (incertidumbre, consejos y salud).`;
 
   const parts = tieneImagen
     ? [{ inlineData: { mimeType: mime, data: b64 } }, { text: prompt }]
@@ -388,6 +388,9 @@ Reglas: sé honesto sobre la incertidumbre. Menciona calorías ocultas (aceite, 
     parts,
     schema: MEAL_SCHEMA,
     maxOutputTokens: 8192,
+    // Razonamiento bajo: medido con gemini-4-hydrogen, de ~1900 a ~480 tokens de
+    // "pensar" y de 12,4 s a 5,6 s. Si un modelo no lo admite se repite sin él.
+    pensar: "bajo",
     tiempos: TIEMPOS.analisis,
     signal,
     alRelevo,

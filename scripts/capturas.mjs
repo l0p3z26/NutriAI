@@ -298,6 +298,13 @@ try {
   await captura("07-perfil-paso4", { completa: true });
   await analizarYa(1500);
   await captura("08-conexion", { completa: true });
+  await pulsar("Opciones avanzadas", 500);
+  await captura("08b-conexion-avanzadas", { completa: true });
+  await ev(`document.querySelector('button[aria-haspopup="dialog"]')?.click()`);
+  await dormir(600);
+  await captura("08c-conexion-modelos");
+  await ev(`document.querySelector('[role="radio"][aria-checked="true"]')?.click()`);
+  await dormir(500);
   await escribir("input[type=password]", "AIzaFAKE-solo-capturas-000000000000000");
   await fake({ delay: 300 });
   await analizarYa(150);

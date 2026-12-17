@@ -113,7 +113,18 @@ tiempo. Las respuestas con LOW son igual de largas y del mismo tono.
 
 ## D · Análisis de comida
 
-PENDIENTE
+Medido el 17-12 con `scripts/medir-analisis.mjs` (texto, misma petición que la app):
+
+| Modelo | Como antes | Razonamiento LOW |
+|---|---|---|
+| gemini-4-hydrogen | 12,4 s (1902 tokens de razonamiento) | **5,6 s** (479) |
+| gemini-3.8-flash | sin respuesta en 60 s (saturado) | 503 / sin respuesta |
+| gemini-3.6-flash | 503 y 429 (cuota) | 503 / 429 |
+
+Conclusión: el razonamiento bajo recorta el tiempo a la mitad, pero el cuello de botella real es la
+saturación de Google (503 y esperas sin respuesta). Cambios: razonamiento bajo en el análisis, relevo
+a otro modelo a los 6 s (antes 20 s), límite total de 60 s (antes 90 s) y respuesta más concisa.
+No se pudo comparar con fotos reales (solo un plato dibujado) porque los modelos fallaban.
 
 ---
 
