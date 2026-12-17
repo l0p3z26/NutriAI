@@ -1,5 +1,5 @@
 .root { position: fixed; inset: 0; z-index: var(--z-dialog); display: flex; align-items: center; justify-content: center; padding: var(--space-6) var(--margin-x); }
-.scrim { position: absolute; inset: 0; background: var(--scrim); animation: fade var(--dur-base) var(--ease); }
+.scrim { position: absolute; inset: 0; background: var(--scrim); animation: fade var(--dur-base) var(--ease) both; }
 .panel {
   position: relative;
   width: 100%; max-width: 400px;
@@ -10,8 +10,12 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-menu);
-  animation: pop var(--dur-base) var(--ease);
+  animation: pop var(--dur-slow) var(--ease-out) both;
 }
+.saliendo { pointer-events: none; }
+.saliendo .scrim { animation: fadeOut var(--dur-exit) var(--ease-in) both; }
+.saliendo .panel { animation: popOut var(--dur-exit) var(--ease-in) both; }
+.icon { animation: iconIn var(--dur-enter) var(--ease-emph) both; animation-delay: var(--dur-fast); }
 .icon {
   display: inline-flex; align-items: center; justify-content: center;
   width: 48px; height: 48px; margin-bottom: var(--space-4);
@@ -24,4 +28,7 @@
 .message { margin-top: var(--space-2); color: var(--text-secondary); font-size: var(--type-body-size); line-height: var(--type-body-line); }
 .actions { display: flex; flex-direction: column-reverse; gap: var(--space-2); margin-top: var(--space-6); }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(var(--scale-pop)); } to { opacity: 1; transform: none; } }
+@keyframes popOut { to { opacity: 0; transform: scale(var(--scale-pop)); } }
+@keyframes fadeOut { to { opacity: 0; } }
+@keyframes iconIn { from { opacity: 0; transform: scale(var(--scale-in)); } }

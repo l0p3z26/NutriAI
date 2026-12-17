@@ -2,15 +2,21 @@ import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useAtras } from "../../lib/back.jsx";
+import { usePresencia } from "../../lib/motion.js";
 import { useT } from "../../lib/i18n.jsx";
 import IconButton from "./IconButton.jsx";
 import styles from "./BottomSheet.module.css";
 
 // Hoja que sube desde abajo (en escritorio, panel centrado). Se cierra con el
 // fondo, con Escape y con el gesto atrás de Android. Mueve el foco dentro y lo
-// devuelve al cerrar.
+// devuelve al cerrar. Al cerrarse baja con una animación corta; mientras tanto
+// no recibe toques ni foco (inert) y muestra lo último que tenía.
 export default function BottomSheet({ open, onClose, title, children, footer, dismissible = true, labelledBy }) {
   const t = useT();
+  const { visible, saliendo } = usePresencia(open);
+  const ultimo = useRef(null);
+  if (open) ultimo.current = { title, children, footer };
+  const c = open ? { title, children, footer } : (ultimo.current || {});
   const id = useId();
   const panel = useRef(null);
   const previo = useRef(null);
@@ -44,21 +50,21 @@ export default function BottomSheet({ open, onClose, title, children, footer, di
     };
   }, [open, dismissible]);
 
-  if (!open) return null;
+  if (!visible) return null;
   return createPortal(
-    <div className={styles.root}>
-      <div className={styles.scrim} onClick={dismissible ? onClose : undefined} aria-hidden="true" />
+    <div className={[styles.root, saliendo && styles.saliendo].filter(Boolean).join(" ")} inert={saliendo || undefined}>
+      <div className={styles.scrim} onClick={dismissible && !saliendo ? onClose : undefined} aria-hidden="true" />
       <div ref={panel} className={styles.panel} role="dialog" aria-modal="true"
-        aria-labelledby={labelledBy || (title ? `${id}-t` : undefined)} tabIndex={-1}>
+        aria-labelledby={labelledBy || (c.title ? `${id}-t` : undefined)} tabIndex={-1}>
         <div className={styles.handle} aria-hidden="true" />
-        {(title || dismissible) && (
+        {(c.title || dismissible) && (
           <div className={styles.header}>
-            {title && <h2 id={`${id}-t`} className={styles.title}>{title}</h2>}
+            {c.title && <h2 id={`${id}-t`} className={styles.title}>{c.title}</h2>}
             {dismissible && <IconButton icon={<X />} label={t("comun.cerrar")} onClick={onClose} data-close className={styles.close} />}
           </div>
         )}
-        <div className={styles.body}>{children}</div>
-        {footer && <div className={styles.footer}>{footer}</div>}
+        <div className={styles.body}>{c.children}</div>
+        {c.footer && <div className={styles.footer}>{c.footer}</div>}
       </div>
     </div>,
     document.body

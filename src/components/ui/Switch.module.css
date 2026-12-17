@@ -18,7 +18,7 @@
   border-radius: var(--radius-full);
   background: var(--text-secondary);
   transform: translateY(-50%);
-  transition: transform var(--dur-base) var(--ease), background-color var(--dur-base) var(--ease), width var(--dur-base) var(--ease);
+  transition: transform var(--dur-base) var(--ease-emph), background-color var(--dur-base) var(--ease);
 }
 .on { background: var(--accent); border-color: var(--accent); }
 .on .thumb { background: var(--on-accent); transform: translate(20px, -50%); }

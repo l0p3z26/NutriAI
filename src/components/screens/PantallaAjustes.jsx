@@ -212,9 +212,9 @@ export default function PantallaAjustes({ onVolver, onConexion }) {
   // ── Sub-vista: idioma ──
   if (vista === "idioma") {
     return (
-      <div className={styles.pagina}>
+      <div className={styles.pagina} key={vista}>
         <TopBar title={t("idioma.titulo")} subtitle={t("idioma.sub")} onBack={volver} />
-        <div className={styles.contenido}>
+        <div className={`${styles.contenido} nai-entra`}>
           <div className={styles.opciones} role="radiogroup" aria-label={t("idioma.titulo")}>
             {IDIOMAS.map((i) => {
               const activo = i.code === idioma;
@@ -235,10 +235,10 @@ export default function PantallaAjustes({ onVolver, onConexion }) {
   // ── Sub-vista: historial ──
   if (vista === "historial") {
     return (
-      <div className={styles.pagina}>
+      <div className={styles.pagina} key={vista}>
         <TopBar title={t("hist.titulo")} onBack={volver} />
-        <div className={styles.contenido}>
-          <ul className={styles.versiones}>
+        <div className={`${styles.contenido} nai-entra`}>
+          <ul className={`${styles.versiones} nai-escalonada`}>
             {VERSIONES.map((ver) => {
               const desplegada = abierta === ver.v;
               return (
@@ -262,9 +262,9 @@ export default function PantallaAjustes({ onVolver, onConexion }) {
   // ── Sub-vista: notificaciones ──
   if (vista === "notificaciones" && notifCfg) {
     return (
-      <div className={styles.pagina}>
+      <div className={styles.pagina} key={vista}>
         <TopBar title={t("notif.titulo")} onBack={volver} />
-        <div className={styles.contenido}>
+        <div className={`${styles.contenido} nai-entra`}>
           <p className={styles.texto}>{t("notif.sub")}</p>
 
           {!notifPermiso && (
@@ -340,9 +340,9 @@ export default function PantallaAjustes({ onVolver, onConexion }) {
   // ── Vista principal ──
   const rango = `${VERSIONES[VERSIONES.length - 1].v} - ${VERSIONES[0].v}`;
   return (
-    <div className={styles.pagina}>
+    <div className={styles.pagina} key={vista}>
       <TopBar title={t("ajustes.titulo")} onBack={volver} />
-      <div className={styles.contenido}>
+      <div className={`${styles.contenido} nai-entra`}>
         <ListGroup title={t("ajustes.config")}>
           {onConexion && <ListRow icon={<KeyRound />} title={t("ajustes.ia")} subtitle={t("ajustes.ia.sub")} chevron onClick={onConexion} />}
           <ListRow icon={<Globe />} title={t("ajustes.idioma")} subtitle={IDIOMAS.find((i) => i.code === idioma)?.nombre || t("ajustes.idioma.sub")} chevron onClick={() => setVista("idioma")} />

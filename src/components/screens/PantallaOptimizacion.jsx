@@ -20,7 +20,7 @@ export default function PantallaOptimizacion({ onContinuar }) {
 
   return (
     <div className={styles.pagina}>
-      <div className={styles.contenido}>
+      <div className={`${styles.contenido} nai-entra`}>
         <span className={styles.icono} aria-hidden="true"><BellRing /></span>
         <h1 className={styles.titulo}>{t("optim.titulo")}</h1>
         <p className={styles.sub}>{t("optim.sub")}</p>

@@ -302,9 +302,15 @@ export default function App() {
     const todas = (await sg(KEYS.COMIDAS)) ?? [];
     const pasadas = todas.filter(m => new Date(m.createdAt).toDateString() !== hoy());
     await ss(KEYS.COMIDAS, [...pasadas, ...nuevas]);
+    setRecienGuardada({ id: c.id, previas: comidas });   // Hoy la destaca al entrar
     setAnalisis(null); setTipoComida(null); setPantalla("dashboard");
     setDeshacer({ texto: traducir("resultado.guardada"), tono: "success" });
   };
+
+  // Comida recién guardada: Hoy la recibe con un destello y el anillo y las
+  // barras se mueven desde lo que había antes. Se olvida al salir de Hoy.
+  const [recienGuardada, setRecienGuardada] = useState(null);
+  useEffect(() => { if (pantalla !== "dashboard") setRecienGuardada(null); }, [pantalla]);
 
   // Aviso breve abajo: { texto, quitadas?, tono? }. Con `quitadas` (comidas a
   // reponer) ofrece "Deshacer"; se cierra solo a los 6 s.
@@ -422,6 +428,7 @@ export default function App() {
         onFrecuentes={() => abrirFrecuentes("dashboard")}
         coachNoLeido={coachNoLeido}
         onFeedback={manejarFeedback}
+        recienGuardada={recienGuardada}
       />
     );
     if (pantalla === "comidasfijas") return (
@@ -508,9 +515,13 @@ export default function App() {
     { id: "crear", label: t("nav.recetas"), icon: <ChefHat /> },
     { id: "chat", label: t("nav.entrenador"), icon: <MessageCircle /> },
   ];
+  // Cada pantalla entra con un fundido (styles/motion.css, .nai-pantalla).
+  // Analizar y su Aclaración comparten contenedor: la hoja se abre encima sin
+  // volver a montar el formulario.
+  const clavePantalla = pantalla === "clarificacion" ? "analyze" : pantalla;
   const contenido = (
     <Suspense fallback={<Cargando />}>
-      {renderPantalla()}
+      <div key={clavePantalla} className="nai-pantalla">{renderPantalla()}</div>
     </Suspense>
   );
 

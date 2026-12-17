@@ -5,6 +5,7 @@ import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import { IdiomaProvider } from "./lib/i18n.jsx";
 import "./styles/tokens.css";
 import "./styles/base.css";
+import "./styles/motion.css";
 import "./index.css";
 
 // Catálogo de componentes (solo en desarrollo): #componentes o #boceto-hoy

@@ -1,5 +1,10 @@
 .wrap { display: flex; flex-direction: column; gap: var(--space-4); }
 .bar { display: flex; gap: 2px; height: 12px; border-radius: var(--radius-full); overflow: hidden; background: var(--surface-3); }
+/* Los tramos crecen desde la izquierda al aparecer (transform). */
+.bar > span { transform-origin: left center; animation: crece var(--dur-count) var(--ease-out) both; }
+.bar > span:nth-child(2) { animation-delay: var(--stagger); }
+.bar > span:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+@keyframes crece { from { transform: scaleX(0); } }
 .bar > span { flex-basis: 0; min-width: 4px; }
 .p { background: var(--protein); }
 .c { background: var(--carbs); }

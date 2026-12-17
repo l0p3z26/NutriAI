@@ -20,6 +20,7 @@ import EmptyState from "../../ui/EmptyState.jsx";
 import BottomSheet from "../../ui/BottomSheet.jsx";
 import ConfirmDialog from "../../ui/ConfirmDialog.jsx";
 import ListRow from "../../ui/ListRow.jsx";
+import Contador from "../../ui/Contador.jsx";
 import MealTypeIcon from "../../ui/MealTypeIcon.jsx";
 import ComidaFila from "./ComidaFila.jsx";
 import DetalleComida from "./DetalleComida.jsx";
@@ -30,7 +31,7 @@ const r = (n) => (Number.isFinite(n) ? Math.round(n) : 0);
 
 export default function HoyVista({
   objetivos, comidas, coachNoLeido = false, hayFrecuentesSinConfigurar = false,
-  onAnalizar, onAvisos, onPerfil, onEliminar, onFeedback, onReiniciar, onFrecuentes,
+  onAnalizar, onAvisos, onPerfil, onEliminar, onFeedback, onReiniciar, onFrecuentes, recienGuardada = null,
 }) {
   const t = useT();
   const { locale } = useIdioma();
@@ -45,6 +46,14 @@ export default function HoyVista({
   const consumido = r(con.caloriesKcal);
   const restante = objetivo - consumido;
   const pasado = restante < 0;
+
+  // Movimiento: al entrar, el anillo, las barras y las cifras se llenan desde 0.
+  // Tras guardar una comida, desde lo que había antes, y la comida nueva se
+  // destaca (sin la entrada escalonada, para que su sitio no se mueva).
+  const nuevaId = recienGuardada?.id ?? null;
+  const antes = nuevaId ? calcConsumido(recienGuardada.previas ?? []) : null;
+  const antesKcal = antes ? r(antes.caloriesKcal) : 0;
+  const restanteAntes = antes ? objetivo - antesKcal : objetivo;
 
   const grupos = [...ORDEN, null]
     .map((tipo) => ({ tipo, items: comidas.filter((m) => (tipo ? m.mealType === tipo : !ORDEN.includes(m.mealType))) }))
@@ -62,14 +71,16 @@ export default function HoyVista({
         </>}
       />
 
-      <div className={styles.layout}>
-        <div className={styles.resumen}>
+      <div className={[styles.layout, !nuevaId && "nai-entra"].filter(Boolean).join(" ")}>
+        <div className={[styles.resumen, !nuevaId && "nai-escalonada"].filter(Boolean).join(" ")}>
           <Card padding="lg" className={styles.anilloCard}>
             <IconButton icon={<Info />} label={t("hoy.sobre_estimacion")} onClick={() => setInfo(true)} className={styles.info} />
-            <ProgressRing value={consumido} max={objetivo} size={208} stroke={16}
+            <ProgressRing value={consumido} max={objetivo} size={208} stroke={16} from={antesKcal}
               label={t("hoy.anillo", { a: nf.format(consumido), b: nf.format(objetivo) })}>
               <span className={[styles.cifra, pasado && styles.cifraPasada].filter(Boolean).join(" ")}>
-                {pasado ? `+${nf.format(-restante)}` : nf.format(restante)}
+                {pasado
+                  ? <>+<Contador valor={-restante} desde={Math.max(0, -restanteAntes)} formato={nf.format} /></>
+                  : <Contador valor={restante} desde={Math.max(0, restanteAntes)} formato={nf.format} />}
               </span>
               <span className={styles.cifraLabel}>{pasado ? t("hoy.por_encima") : t("hoy.restantes")}</span>
             </ProgressRing>
@@ -79,11 +90,11 @@ export default function HoyVista({
 
           <Card className={styles.macros}>
             {[
-              ["protein", "macro.proteina", con.proteinG, objetivos.proteinG],
-              ["carbs", "macro.carbos", con.carbohydratesG, objetivos.carbohydratesG],
-              ["fat", "macro.grasa", con.fatG, objetivos.fatG],
-            ].map(([m, clave, v, obj]) => (
-              <MacroBar key={m} compact macro={m} label={t(clave)} value={v} target={obj}
+              ["protein", "macro.proteina", con.proteinG, objetivos.proteinG, antes?.proteinG],
+              ["carbs", "macro.carbos", con.carbohydratesG, objetivos.carbohydratesG, antes?.carbohydratesG],
+              ["fat", "macro.grasa", con.fatG, objetivos.fatG, antes?.fatG],
+            ].map(([m, clave, v, obj, previo]) => (
+              <MacroBar key={m} compact macro={m} label={t(clave)} value={v} target={obj} from={previo ?? 0}
                 detail={r(v) > r(obj) ? t("hoy.g_por_encima", { n: r(v) - r(obj) }) : null} />
             ))}
           </Card>
@@ -108,10 +119,10 @@ export default function HoyVista({
                 {g.tipo && <MealTypeIcon type={g.tipo} size={16} />}
                 {g.tipo ? t(`comida.tipo.${g.tipo}`) : t("hoy.otras")}
               </h3>
-              <ul className={styles.lista}>
+              <ul className={[styles.lista, !nuevaId && "nai-escalonada"].filter(Boolean).join(" ")}>
                 {g.items.map((m) => (
                   <li key={m.id}>
-                    <ComidaFila comida={m} onClick={() => setDetalleId(m.id)} />
+                    <ComidaFila comida={m} onClick={() => setDetalleId(m.id)} nueva={m.id === nuevaId} />
                   </li>
                 ))}
               </ul>

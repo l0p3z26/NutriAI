@@ -113,9 +113,9 @@ export default function PantallaComidasFijas({ onVolver }) {
   return (
     <div className={styles.pagina}>
       <TopBar title={t("fijas.titulo")} onBack={onVolver} />
-      <div className={styles.contenido}>
+      <div className={`${styles.contenido} nai-entra`}>
         <p className={styles.texto}>{t("fijas.sub")}</p>
-        <ul className={styles.lista}>
+        <ul className={`${styles.lista} nai-escalonada`}>
           {FRANJAS_FRECUENTES.map((slot) => {
             const { id } = slot;
             const f = fijas[id];

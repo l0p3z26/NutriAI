@@ -10,8 +10,11 @@ export default function SegmentedControl({ options, value, onChange, label, clas
     onChange(options[n].value);
     refs.current[n]?.focus();
   };
+  const pos = options.findIndex((o) => o.value === value);
   return (
     <div role="radiogroup" aria-label={label} className={[styles.group, className].filter(Boolean).join(" ")}>
+      {/* Fondo de la opción elegida: se desliza de una a otra (solo transform). */}
+      {pos >= 0 && <span className={styles.indicador} style={{ "--n": options.length, "--pos": pos }} aria-hidden="true" />}
       {options.map((o, i) => {
         const activo = o.value === value;
         return (

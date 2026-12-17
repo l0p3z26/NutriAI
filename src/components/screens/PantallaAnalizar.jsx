@@ -152,7 +152,7 @@ export default function PantallaAnalizar({ borrador, onBorrador, onResultado, on
     <div className={styles.pagina}>
       <TopBar title={t("nav.analizar")} subtitle={modo === "foto" ? t("analizar.sub_foto") : t("analizar.sub_texto")} />
 
-      <div className={styles.contenido}>
+      <div className={`${styles.contenido} nai-entra`}>
         {modo === "foto" ? (
           prevista ? (
             <div className={styles.previa}>

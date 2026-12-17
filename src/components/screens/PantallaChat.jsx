@@ -112,9 +112,9 @@ export default function PantallaChat({ perfil, objetivos, comidas, convInicial, 
   // ── VISTA LISTA ──────────────────────────────────────────────────────────
   if (!activa) {
     return (
-      <div className={styles.pagina}>
+      <div className={styles.pagina} key="lista">
         <TopBar title={t("nav.entrenador")} subtitle={t("chat.sub")} />
-        <div className={styles.contenido}>
+        <div className={`${styles.contenido} nai-entra`}>
           <Button size="lg" fullWidth icon={<Plus />} onClick={abrirNueva}>{t("chat.nueva")}</Button>
 
           {cargando ? (
@@ -124,7 +124,7 @@ export default function PantallaChat({ perfil, objetivos, comidas, convInicial, 
           ) : convs.length === 0 ? (
             <Card><EmptyState icon={<Dumbbell />} title={t("chat.vacio_titulo")}>{t("chat.vacio_sub")}</EmptyState></Card>
           ) : (
-            <ul className={styles.lista}>
+            <ul className={`${styles.lista} nai-escalonada`}>
               {convs.map((c) => {
                 const ultimo = c.mensajes[c.mensajes.length - 1];
                 return (
@@ -151,7 +151,7 @@ export default function PantallaChat({ perfil, objetivos, comidas, convInicial, 
 
   // ── VISTA CONVERSACIÓN ───────────────────────────────────────────────────
   return (
-    <div className={styles.conversacion}>
+    <div className={styles.conversacion} key={activa.id}>
       <TopBar title={activa.titulo} subtitle={t("chat.titulo")} onBack={() => setActiva(null)}
         actions={<IconButton icon={<Trash2 />} label={t("chat.borrar")} onClick={() => setABorrar(activa.id)} />} />
 
@@ -167,7 +167,9 @@ export default function PantallaChat({ perfil, objetivos, comidas, convInicial, 
 
         {enviando && (
           <div className={styles.filaSuya}>
-            <div className={`${styles.burbujaSuya} ${styles.pensando}`}><span className={styles.spinner} aria-hidden="true" /> {t("chat.pensando")}</div>
+            <div className={`${styles.burbujaSuya} ${styles.pensando}`}>
+              <span className={styles.puntos} aria-hidden="true"><span /><span /><span /></span> {t("chat.pensando")}
+            </div>
           </div>
         )}
         {error && <Banner tone="danger">{error}</Banner>}

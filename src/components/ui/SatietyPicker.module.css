@@ -7,7 +7,8 @@
   background: var(--surface-2); color: var(--text-secondary);
   font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: var(--weight-semibold);
   overflow-wrap: anywhere;
-  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
+.opt:active { transform: scale(var(--scale-press)); }
 .opt:hover { color: var(--text-primary); }
 .on { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }

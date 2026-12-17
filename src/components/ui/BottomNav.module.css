@@ -23,8 +23,20 @@
   display: inline-flex; align-items: center; justify-content: center;
   width: 56px; height: 32px;
   border-radius: var(--radius-full);
-  transition: background-color var(--dur-fast) var(--ease);
+  transition: transform var(--dur-fast) var(--ease);
 }
+/* Píldora de la pestaña activa: crece desde el centro al cambiar de pestaña. */
+.iconWrap::before {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  background: var(--accent-soft);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition: opacity var(--dur-base) var(--ease), transform var(--dur-slow) var(--ease-out);
+}
+.iconWrap svg { position: relative; transition: transform var(--dur-slow) var(--ease-emph); }
+.item:active .iconWrap { transform: scale(var(--scale-press)); }
 .iconWrap svg { width: var(--icon-lg); height: var(--icon-lg); }
 .label {
   max-width: 100%;
@@ -32,7 +44,9 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .active { color: var(--text-primary); }
-.active .iconWrap { background: var(--accent-soft); color: var(--accent); }
+.active .iconWrap { color: var(--accent); }
+.active .iconWrap::before { opacity: 1; transform: none; }
+.active:not(.primary) .iconWrap svg { transform: translateY(-1px); }
 
 /* Analizar: botón central destacado */
 .primary .iconWrap {
@@ -40,6 +54,7 @@
   background: var(--accent); color: var(--on-accent);
   box-shadow: var(--shadow-fab);
 }
+.primary .iconWrap::before { display: none; }
 .primary { color: var(--text-primary); }
 .primary.active .iconWrap { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-fab); }
 
@@ -49,7 +64,9 @@
   border-radius: var(--radius-full);
   background: var(--danger);
   box-shadow: 0 0 0 2px var(--surface-1);
+  animation: punto var(--dur-enter) var(--ease-emph) both;
 }
+@keyframes punto { from { opacity: 0; transform: scale(var(--scale-in)); } }
 
 /* Escritorio: raíl lateral */
 @media (min-width: 900px) {

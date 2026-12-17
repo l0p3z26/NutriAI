@@ -1,7 +1,8 @@
 .grupo { border: 0; padding: 0; margin: 0; min-width: 0; }
 .legend { padding: 0; margin-bottom: var(--space-3); font-size: var(--type-label-size); line-height: var(--type-label-line); font-weight: var(--weight-semibold); }
 .rejilla { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: var(--space-2); }
-.tarjeta { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-3) var(--space-4); background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); color: var(--text-primary); font: inherit; text-align: left; transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
+.tarjeta { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-3) var(--space-4); background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); color: var(--text-primary); font: inherit; text-align: left; transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); }
+.tarjeta:active, .chip:active { transform: scale(var(--scale-press-sm)); }
 .tarjeta:hover { background: var(--surface-2); }
 .activa { border-color: var(--accent); background: var(--accent-soft); }
 .textos { display: flex; flex-direction: column; flex: 1; min-width: 0; }
@@ -9,9 +10,13 @@
 .desc { font-size: var(--type-label-size); line-height: var(--type-label-line); color: var(--text-secondary); }
 .marca { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex-shrink: 0; border-radius: var(--radius-full); border: 2px solid var(--border-strong); color: var(--on-accent); }
 .marca svg { width: 14px; height: 14px; stroke-width: 3; }
+.marca { transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
 .activa .marca { background: var(--accent); border-color: var(--accent); }
+/* La marca de la opción elegida aparece con un pequeño rebote. */
+.marca svg, .chip svg { animation: marca var(--dur-enter) var(--ease-emph) both; }
+@keyframes marca { from { opacity: 0; transform: scale(var(--scale-in)); } }
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.chip { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch); padding: var(--space-2) var(--space-4); background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); color: var(--text-primary); font: inherit; font-weight: var(--weight-semibold); text-align: left; transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
+.chip { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch); padding: var(--space-2) var(--space-4); background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); color: var(--text-primary); font: inherit; font-weight: var(--weight-semibold); text-align: left; transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); }
 .chip:hover { background: var(--surface-2); }
 .chip svg { width: 18px; height: 18px; color: var(--accent); stroke-width: 2.5; flex-shrink: 0; }
 .chip.activa { border-color: var(--accent); background: var(--accent-soft); }

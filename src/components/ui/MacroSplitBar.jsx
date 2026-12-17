@@ -1,4 +1,5 @@
 import { useT } from "../../lib/i18n.jsx";
+import Contador from "./Contador.jsx";
 import styles from "./MacroSplitBar.module.css";
 
 // Reparto de las calorías entre proteína, carbohidratos y grasa (4/4/9 kcal/g).
@@ -23,7 +24,7 @@ export default function MacroSplitBar({ protein = 0, carbs = 0, fat = 0 }) {
         {items.map((it, i) => (
           <li key={i} className={styles.item}>
             <span className={`${styles.dot} ${it.cls}`} aria-hidden="true" />
-            <span className={styles.grams}>{it.g} g</span>
+            <span className={styles.grams}><Contador valor={it.g} /> g</span>
             <span className={styles.label}>{it.label}</span>
           </li>
         ))}

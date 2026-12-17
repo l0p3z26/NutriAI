@@ -9,8 +9,10 @@
   color: var(--text-primary);
   font-size: var(--type-label-size); line-height: var(--type-label-line);
   font-weight: var(--weight-semibold);
-  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
+.chip:active:not(:disabled) { transform: scale(var(--scale-press)); }
 /* Zona táctil de 48 px aunque el chip mida 40 */
 .chip::after { content: ""; position: absolute; inset: -4px 0; }
 .chip:hover:not(:disabled) { background: var(--surface-2); }

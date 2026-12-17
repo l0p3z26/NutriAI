@@ -4,6 +4,7 @@
 .lista { list-style: none; background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; }
 .fila { display: flex; align-items: center; padding-right: var(--space-1); }
 .fila + .fila { border-top: 1px solid var(--border-subtle); }
+.abrir { transition: background-color var(--dur-fast) var(--ease); }
 .abrir { display: flex; align-items: center; gap: var(--space-3); flex: 1; min-width: 0; min-height: 72px; padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4); border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
 .abrir:hover { background: var(--surface-2); }
 .icono { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--radius-md); background: var(--surface-2); color: var(--text-secondary); }
@@ -22,10 +23,20 @@
 .burbujaMia { background: var(--surface-3); border-bottom-right-radius: var(--radius-sm); }
 .burbujaSuya { background: var(--surface-1); border: 1px solid var(--border-subtle); border-bottom-left-radius: var(--radius-sm); }
 .pensando { display: flex; align-items: center; gap: var(--space-2); color: var(--text-secondary); }
-.spinner { width: 16px; height: 16px; border-radius: var(--radius-full); border: 2px solid var(--accent-border); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.filaMia > * { transform-origin: right bottom; }
+.filaSuya > * { transform-origin: left bottom; }
+.filaMia > *, .filaSuya > * { animation: burbuja var(--dur-enter) var(--ease-out) both; }
+@keyframes burbuja { from { opacity: 0; transform: translateY(var(--shift-md)) scale(var(--scale-pop)); } }
+/* «Escribiendo»: tres puntos que laten uno tras otro (transform y opacity). */
+.puntos { display: inline-flex; gap: var(--space-1); align-items: center; height: var(--icon-sm); }
+.puntos > span { width: calc(var(--space-1) * 1.5); height: calc(var(--space-1) * 1.5); border-radius: var(--radius-full); background: var(--accent); animation: punto var(--dur-typing) var(--ease) infinite both; }
+.puntos > span:nth-child(2) { animation-delay: calc(var(--dur-typing) / 6); }
+.puntos > span:nth-child(3) { animation-delay: calc(var(--dur-typing) / 3); }
+@keyframes punto { 0%, 60%, 100% { opacity: 0.35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(calc(var(--shift-sm) * -0.5)); } }
 .composer { display: flex; align-items: flex-end; gap: var(--space-2); width: 100%; max-width: var(--content-max); margin: 0 auto; padding: var(--space-2) var(--margin-x) calc(var(--space-2) + var(--safe-bottom)); border-top: 1px solid var(--border-subtle); background: var(--bg); }
 .input { flex: 1; min-height: var(--touch); max-height: 140px; resize: none; padding: var(--space-3) var(--space-4); background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); color: var(--text-primary); font: inherit; font-size: var(--type-body-size); line-height: 1.4; }
 .input:focus { outline: none; border-color: var(--accent); }
 .input::placeholder { color: var(--text-tertiary); }
-.enviarOn { background: var(--accent) !important; color: var(--on-accent) !important; border-color: var(--accent) !important; }
+.enviarOn { animation: listo var(--dur-enter) var(--ease-emph);
+   background: var(--accent) !important; color: var(--on-accent) !important; border-color: var(--accent) !important; }
+@keyframes listo { from { transform: scale(var(--scale-pop)); } }

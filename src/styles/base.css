@@ -85,7 +85,9 @@ button { cursor: pointer; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
@@ -101,7 +103,7 @@ button { cursor: pointer; }
 
 /* ── Piezas globales de App (carga, aviso de actualización, error) ── */
 .nai-cargando { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); min-height: 100dvh; color: var(--text-secondary); }
-.nai-spinner { width: 36px; height: 36px; border-radius: var(--radius-full); border: 3px solid var(--accent-border); border-top-color: var(--accent); animation: nai-giro 0.8s linear infinite; }
+.nai-spinner { width: 36px; height: 36px; border-radius: var(--radius-full); border: 3px solid var(--accent-border); border-top-color: var(--accent); animation: nai-giro var(--dur-spin) linear infinite; }
 @keyframes nai-giro { to { transform: rotate(360deg); } }
 .nai-actualizar { position: sticky; top: 0; z-index: 300; display: flex; align-items: center; gap: var(--space-3); padding: calc(var(--space-2) + var(--safe-top)) var(--space-2) var(--space-2) var(--space-4); background: var(--accent); color: var(--on-accent); }
 .nai-actualizar-textos { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: var(--type-label-size); line-height: var(--type-label-line); }

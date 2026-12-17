@@ -1,6 +1,5 @@
 .ring { position: relative; display: inline-flex; flex-shrink: 0; }
 .ring svg { position: absolute; inset: 0; }
-.arc { transition: stroke-dashoffset var(--dur-slow) var(--ease); }
 .center {
   position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center;

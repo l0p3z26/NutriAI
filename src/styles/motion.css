@@ -1,0 +1,77 @@
+/* ═══════════════════════════════════════════════════════
+   MOVIMIENTO: vocabulario común de animaciones
+   ═══════════════════════════════════════════════════════
+   Reglas:
+   - Solo transform y opacity (rinde bien en el WebView de Android).
+   - Corto y con propósito: nada obliga a esperar; lo que entra ya se puede
+     pulsar mientras se anima.
+   - Sin will-change permanente. Bucles solo en indicadores de carga.
+   - Con «reducir movimiento» los tokens de duración, retraso y desplazamiento
+     valen 0 (tokens.css) y base.css corta cualquier animación que quede.
+
+   Piezas (clases globales, para usar desde JSX):
+   .nai-pantalla     transición al cambiar de pantalla o pestaña (fundido)
+   .nai-entra        aparición: fundido + ligera subida
+   .nai-entra-escala aparición desde un poco más pequeño (iconos, avisos)
+   .nai-escalonada   sus hijos entran uno tras otro (listas)
+   .nai-destacada    destello de algo recién creado (comida guardada)
+   Componentes base: pulsación de botones y tarjetas, hojas y diálogos que
+   suben y bajan, avisos, interruptores, chips y selectores (cada uno en su
+   .module.css, con estos mismos tokens). */
+
+@keyframes nai-fundido { from { opacity: 0; } }
+@keyframes nai-entra { from { opacity: 0; transform: translateY(var(--shift-md)); } }
+@keyframes nai-entra-escala { from { opacity: 0; transform: scale(var(--scale-pop)); } }
+@keyframes nai-destello {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Cambio de pantalla. Solo opacidad: una transformación en este contenedor
+   movería las barras fijas (ActionBar) mientras dura. El desplazamiento lo
+   ponen los contenidos con .nai-entra. */
+.nai-pantalla { animation: nai-fundido var(--dur-base) var(--ease) both; }
+
+.nai-entra { animation: nai-entra var(--dur-enter) var(--ease-out) both; }
+.nai-entra-escala { animation: nai-entra-escala var(--dur-enter) var(--ease-out) both; }
+
+/* Listas: cada hijo entra con un pequeño retraso; a partir del décimo, todos a
+   la vez (una lista larga no hace esperar). */
+.nai-escalonada > * {
+  animation: nai-entra var(--dur-enter) var(--ease-out) both;
+  animation-delay: calc(var(--i, 9) * var(--stagger));
+}
+.nai-escalonada > :nth-child(1) { --i: 0; }
+.nai-escalonada > :nth-child(2) { --i: 1; }
+.nai-escalonada > :nth-child(3) { --i: 2; }
+.nai-escalonada > :nth-child(4) { --i: 3; }
+.nai-escalonada > :nth-child(5) { --i: 4; }
+.nai-escalonada > :nth-child(6) { --i: 5; }
+.nai-escalonada > :nth-child(7) { --i: 6; }
+.nai-escalonada > :nth-child(8) { --i: 7; }
+.nai-escalonada > :nth-child(9) { --i: 8; }
+
+/* Recién creado: un velo de color que aparece y se apaga (opacidad, no
+   sombra). El elemento necesita position: relative. */
+.nai-destacada { position: relative; }
+.nai-destacada::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: var(--accent-soft);
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  animation: nai-destello var(--dur-highlight) var(--ease) both;
+  animation-delay: var(--dur-fly);
+}
+
+/* Clon de la foto que vuela hasta Hoy al guardar (lib/motion.js, volarFoto). */
+.nai-foto-vuelo {
+  position: fixed;
+  z-index: var(--z-toast);
+  margin: 0;
+  object-fit: cover;
+  transform-origin: 0 0;
+  pointer-events: none;
+}

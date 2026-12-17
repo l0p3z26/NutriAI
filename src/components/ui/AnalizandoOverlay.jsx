@@ -21,7 +21,7 @@ export default function AnalizandoOverlay({ imagen, modo = "foto" }) {
       {imagen ? <img src={imagen} alt="" className={styles.foto} /> : <div className={styles.sinFoto}><PenLine aria-hidden="true" /></div>}
       <div className={styles.panel}>
         <span className={styles.spinner} aria-hidden="true" />
-        <p className={styles.msg} role="status" aria-live="polite">{msg}</p>
+        <p className={styles.msg} role="status" aria-live="polite"><span key={fase} className="nai-entra">{msg}</span></p>
       </div>
     </div>,
     document.body

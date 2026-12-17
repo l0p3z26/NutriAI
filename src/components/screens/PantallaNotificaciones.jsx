@@ -60,7 +60,7 @@ export default function PantallaNotificaciones({ perfil, objetivos, comidas, onH
   return (
     <div className={styles.pagina}>
       <TopBar title={t("hoy.avisos")} subtitle={t("buzon.sub")} onBack={onVolver} />
-      <div className={styles.contenido} aria-live="polite">
+      <div className={`${styles.contenido} nai-entra`} aria-live="polite">
         {generando && (
           <Card className={styles.generando}><span className={styles.spinner} aria-hidden="true" />{t("buzon.generando")}</Card>
         )}
@@ -71,7 +71,7 @@ export default function PantallaNotificaciones({ perfil, objetivos, comidas, onH
         ) : resumenes.length === 0 && !generando ? (
           <Card><EmptyState icon={<Bell />} title={t("buzon.vacio_titulo")}>{t("buzon.vacio_sub")}</EmptyState></Card>
         ) : (
-          <ul className={styles.lista}>
+          <ul className={`${styles.lista} nai-escalonada`}>
             {resumenes.map((r) => (
               <li key={r.id}>
                 <Card as="article" className={styles.aviso}>

@@ -1,4 +1,5 @@
 // Fila densa de una comida: icono, nombre, kcal; hora y macros debajo.
+// `nueva`: recién guardada (entra con un destello).
 import { useT, useIdioma } from "../../../lib/i18n.jsx";
 import FoodImage from "../../ui/FoodImage.jsx";
 import MealTypeIcon from "../../ui/MealTypeIcon.jsx";
@@ -6,12 +7,12 @@ import styles from "./HoyVista.module.css";
 
 const r = (n) => (Number.isFinite(Number(n)) ? Math.round(Number(n)) : 0);
 
-export default function ComidaFila({ comida: m, onClick }) {
+export default function ComidaFila({ comida: m, onClick, nueva = false }) {
   const t = useT();
   const { locale } = useIdioma();
   const nf = new Intl.NumberFormat(locale);
   return (
-    <button type="button" className={styles.fila} onClick={onClick}>
+    <button type="button" className={[styles.fila, nueva && "nai-destacada"].filter(Boolean).join(" ")} onClick={onClick}>
       <FoodImage size={44} rounded="md" icon={<MealTypeIcon type={m.mealType} />} />
       <span className={styles.filaTextos}>
         <span className={styles.filaArriba}>

@@ -20,7 +20,7 @@ export default function Disclosure({ title, subtitle, icon, defaultOpen = false,
         </span>
         <ChevronDown className={styles.chevron} aria-hidden="true" />
       </button>
-      {abierto && <div id={id} className={styles.body}>{children}</div>}
+      {abierto && <div id={id} className={`${styles.body} nai-entra`}>{children}</div>}
     </div>
   );
 }

@@ -17,4 +17,4 @@
   transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 .interactive:hover { background: var(--surface-2); }
-.interactive:active { transform: scale(0.99); }
+.interactive:active { transform: scale(var(--scale-press-sm)); }

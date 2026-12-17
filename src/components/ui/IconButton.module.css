@@ -12,7 +12,7 @@
   color: var(--text-primary);
   transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
-.btn:active:not(:disabled) { transform: scale(0.94); }
+.btn:active:not(:disabled) { transform: scale(var(--scale-press)); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .ghost:hover:not(:disabled) { background: var(--surface-2); }
 .filled { background: var(--surface-2); border-color: var(--border-subtle); }
@@ -26,4 +26,6 @@
   border-radius: var(--radius-full);
   background: var(--danger);
   box-shadow: 0 0 0 2px var(--bg);
+  animation: punto var(--dur-enter) var(--ease-emph) both;
 }
+@keyframes punto { from { opacity: 0; transform: scale(var(--scale-in)); } }

@@ -9,6 +9,7 @@ import HoyVista from "./hoy/HoyVista.jsx";
 
 export default function PantallaInicio({
   objetivos, comidas, onAnalizar, onEliminarComida, onReiniciarDia, onNotificaciones, onPerfil, onFrecuentes, coachNoLeido, onFeedback,
+  recienGuardada,
 }) {
   // Acceso a Comidas frecuentes desde Hoy cuando alguna franja no está configurada.
   const [sinConfigurar, setSinConfigurar] = useState(false);
@@ -21,7 +22,7 @@ export default function PantallaInicio({
   return (
     <HoyVista
       objetivos={objetivos} comidas={comidas} coachNoLeido={coachNoLeido}
-      hayFrecuentesSinConfigurar={sinConfigurar}
+      hayFrecuentesSinConfigurar={sinConfigurar} recienGuardada={recienGuardada}
       onAnalizar={onAnalizar} onAvisos={onNotificaciones} onPerfil={onPerfil} onFrecuentes={onFrecuentes}
       onEliminar={onEliminarComida} onFeedback={onFeedback} onReiniciar={onReiniciarDia}
     />

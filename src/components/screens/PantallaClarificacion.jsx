@@ -92,7 +92,7 @@ export default function PantallaClarificacion({ analisisInicial, datosImagen, on
           <section className={styles.dudas} aria-labelledby="clarif-dudas">
             <h3 id="clarif-dudas" className={styles.h3}>{t("clarif.dudas")}</h3>
             {inciertos.length > 0 && (
-              <ul className={styles.lista}>
+              <ul className={`${styles.lista} nai-escalonada`}>
                 {inciertos.map((f, i) => (
                   <li key={i} className={styles.item}>
                     <span className={styles.nombre}>{f.name}</span>

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Globe, ChevronDown, Check, ShieldCheck } from "lucide-react";
 import { useIdioma, useT, IDIOMAS } from "../../lib/i18n.jsx";
 import Button from "../ui/Button.jsx";
+import Contador from "../ui/Contador.jsx";
 import Card from "../ui/Card.jsx";
 import BottomSheet from "../ui/BottomSheet.jsx";
 import ConfidenceBadge from "../ui/ConfidenceBadge.jsx";
@@ -31,7 +32,7 @@ export default function PantallaBienvenida({ onEmpezar }) {
         </Button>
       </div>
 
-      <main className={styles.centro}>
+      <main className={`${styles.centro} nai-escalonada`}>
         <h1 className={styles.titulo}>{t("bienvenida.titulo")}</h1>
         <p className={styles.sub}>{t("bienvenida.sub")}</p>
 
@@ -42,13 +43,13 @@ export default function PantallaBienvenida({ onEmpezar }) {
               <span className={styles.plato}>{t("bienvenida.ejemplo_plato")}</span>
               <ConfidenceBadge level="high" />
             </div>
-            <p className={styles.kcal}><span className={styles.kcalNum}>{nf.format(EJEMPLO.kcal)}</span> <span className={styles.kcalUd}>kcal</span></p>
+            <p className={styles.kcal}><span className={styles.kcalNum}><Contador valor={EJEMPLO.kcal} formato={nf.format} /></span> <span className={styles.kcalUd}>kcal</span></p>
             <MacroSplitBar protein={EJEMPLO.p} carbs={EJEMPLO.c} fat={EJEMPLO.g} />
           </Card>
         </figure>
       </main>
 
-      <div className={styles.abajo}>
+      <div className={`${styles.abajo} nai-entra`}>
         <Button size="lg" fullWidth onClick={onEmpezar}>{t("bienvenida.boton")}</Button>
         <p className={styles.local}><ShieldCheck aria-hidden="true" />{t("bienvenida.local")}</p>
       </div>

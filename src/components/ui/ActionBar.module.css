@@ -4,7 +4,9 @@
   padding: var(--space-3) max(var(--margin-x), calc((100% - var(--content-max)) / 2 + var(--margin-x))) calc(var(--space-3) + var(--safe-bottom));
   background: var(--bg);
   border-top: 1px solid var(--border-subtle);
+  animation: sube var(--dur-enter) var(--ease-out) both;
 }
+@keyframes sube { from { opacity: 0; transform: translateY(var(--shift-lg)); } }
 .bar > * { flex: 1 1 0; min-width: 0; }
 .withNav { bottom: calc(var(--bottomnav-h) + var(--safe-bottom)); padding-bottom: var(--space-3); }
 .espacio { height: calc(var(--control-lg) + var(--space-8)); flex-shrink: 0; }

@@ -10,7 +10,7 @@ export default function Banner({ tone = "info", title, children, action, onDismi
   const t = useT();
   const Icono = ICONOS[tone] || Info;
   return (
-    <div className={[styles.banner, styles[tone], className].filter(Boolean).join(" ")} role={role || (tone === "danger" ? "alert" : undefined)}>
+    <div className={[styles.banner, styles[tone], "nai-entra", className].filter(Boolean).join(" ")} role={role || (tone === "danger" ? "alert" : undefined)}>
       <Icono className={styles.icon} aria-hidden="true" />
       <div className={styles.body}>
         {title && <p className={styles.title}>{title}</p>}

@@ -131,12 +131,12 @@ export default function PantallaConexion({ onListo, onVolver, modoAjustes = fals
     <div className={styles.pagina}>
       <TopBar title={modoAjustes ? t("conexion.titulo_aj") : t("conexion.titulo")}
         subtitle={modoAjustes ? t("ajustes.ia") : t("conexion.kicker")} onBack={onVolver} />
-      <div className={styles.contenido}>
+      <div className={`${styles.contenido} nai-entra`}>
         <p className={styles.queEs}>{t("conexion.que_es")}</p>
 
         <section aria-labelledby="cx-pasos" className={styles.bloque}>
           <h2 id="cx-pasos" className={styles.h2}>{t("conexion.tutorial")}</h2>
-          <ol className={styles.pasos}>
+          <ol className={`${styles.pasos} nai-escalonada`}>
             {pasos.map((p, i) => (
               <li key={i} className={styles.paso}>
                 <span className={styles.pasoIcono} aria-hidden="true">{p.icono}<span className={styles.pasoNum}>{i + 1}</span></span>
@@ -155,7 +155,7 @@ export default function PantallaConexion({ onListo, onVolver, modoAjustes = fals
             {claves.length === 0 ? (
               <p className={styles.nota}>{t("conexion.sin_claves")}</p>
             ) : (
-              <ul className={styles.claves}>
+              <ul className={`${styles.claves} nai-escalonada`}>
                 {claves.map((k) => {
                   const est = estadoClave(k);
                   return (

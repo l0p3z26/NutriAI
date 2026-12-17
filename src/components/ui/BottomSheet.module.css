@@ -1,5 +1,5 @@
 .root { position: fixed; inset: 0; z-index: var(--z-sheet); display: flex; align-items: flex-end; justify-content: center; }
-.scrim { position: absolute; inset: 0; background: var(--scrim); animation: fade var(--dur-base) var(--ease); }
+.scrim { position: absolute; inset: 0; background: var(--scrim); animation: fade var(--dur-base) var(--ease) both; }
 .panel {
   position: relative;
   display: flex; flex-direction: column;
@@ -11,8 +11,12 @@
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   box-shadow: var(--shadow-sheet);
   padding-bottom: var(--safe-bottom);
-  animation: up var(--dur-slow) var(--ease);
+  animation: up var(--dur-slow) var(--ease-out) both;
 }
+/* Cierre: baja y el fondo se apaga. Sin toques mientras tanto. */
+.saliendo { pointer-events: none; }
+.saliendo .scrim { animation: fadeOut var(--dur-exit) var(--ease-in) both; }
+.saliendo .panel { animation: down var(--dur-exit) var(--ease-in) both; }
 .panel:focus { outline: none; }
 .handle { width: 36px; height: 4px; margin: var(--space-2) auto 0; border-radius: var(--radius-full); background: var(--border-strong); flex-shrink: 0; }
 .header { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-2) 0 var(--space-5); min-height: var(--touch); }
@@ -31,10 +35,14 @@
 }
 @keyframes up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { to { opacity: 0; } }
+@keyframes down { to { transform: translateY(100%); } }
 
 @media (min-width: 900px) {
   .root { align-items: center; padding: var(--space-8); }
-  .panel { border-radius: var(--radius-xl); border-bottom: 1px solid var(--border-subtle); max-height: 80dvh; padding-bottom: 0; animation: pop var(--dur-base) var(--ease); }
+  .panel { border-radius: var(--radius-xl); border-bottom: 1px solid var(--border-subtle); max-height: 80dvh; padding-bottom: 0; animation: pop var(--dur-base) var(--ease-out) both; }
+  .saliendo .panel { animation: popOut var(--dur-exit) var(--ease-in) both; }
   .handle { display: none; }
 }
-@keyframes pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(var(--scale-pop)); } to { opacity: 1; transform: none; } }
+@keyframes popOut { to { opacity: 0; transform: scale(var(--scale-pop)); } }

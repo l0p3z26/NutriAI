@@ -50,7 +50,7 @@ export default function OptimizacionAndroid({ onEstado }) {
   ];
 
   return (
-    <ul className={styles.lista}>
+    <ul className={`${styles.lista} nai-escalonada`}>
       {items.map((it) => (
         <li key={it.titulo} className={[styles.item, it.hecho && styles.hecho].filter(Boolean).join(" ")}>
           <div className={styles.cab}>

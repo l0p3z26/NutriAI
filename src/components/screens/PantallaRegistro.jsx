@@ -87,7 +87,7 @@ export default function PantallaRegistro({ comidas, objetivos, onEliminar, onFee
       <TopBar title={t("nav.historial")} subtitle={new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })} />
       <input ref={importRef} type="file" accept=".json" hidden onChange={e => { importar(e.target.files[0]); e.target.value = ""; }} />
 
-      <div className={styles.layout}>
+      <div className={`${styles.layout} nai-entra`}>
         <div className={styles.columna}>
           <div aria-live="polite" className={styles.avisos}>
             {importOk && <Banner tone="success">{t("registro.importado")}</Banner>}
@@ -114,7 +114,7 @@ export default function PantallaRegistro({ comidas, objetivos, onEliminar, onFee
             {comidas.length === 0 ? (
               <Card><EmptyState icon={<Inbox />} title={t("registro.sin_comidas")} /></Card>
             ) : (
-              <ul className={styles.lista}>
+              <ul className={`${styles.lista} nai-escalonada`}>
                 {ordenadas.map((m) => <li key={m.id}><ComidaFila comida={m} onClick={() => setDetalleId(m.id)} /></li>)}
               </ul>
             )}

@@ -11,6 +11,7 @@ import { useT, useIdioma } from "../../lib/i18n.jsx";
 import { analizarIA } from "../../lib/ai.js";
 import { describirError } from "../../lib/errores.js";
 import TopBar from "../ui/TopBar.jsx";
+import Contador from "../ui/Contador.jsx";
 import Card from "../ui/Card.jsx";
 import Button from "../ui/Button.jsx";
 import Banner from "../ui/Banner.jsx";
@@ -110,7 +111,7 @@ export default function PantallaResultado({ analisis: a, datosImagen, onReanaliz
     <div className={styles.pagina}>
       <TopBar title={t("resultado.titulo")} onBack={onVolver} />
 
-      <div className={styles.contenido}>
+      <div className={`${styles.contenido} nai-entra`}>
         <header className={styles.cabecera}>
           {foto && <FoodImage src={foto} alt={a.mealName} ratio="16 / 9" />}
           <div className={styles.nombreFila}>
@@ -121,7 +122,7 @@ export default function PantallaResultado({ analisis: a, datosImagen, onReanaliz
         </header>
 
         <Card padding="lg" className={styles.totales}>
-          <p className={styles.kcal}><span className={styles.kcalNum}>{nf.format(a.caloriesKcal)}</span> <span className={styles.kcalUd}>kcal</span></p>
+          <p className={styles.kcal}><span className={styles.kcalNum}><Contador valor={a.caloriesKcal} formato={nf.format} /></span> <span className={styles.kcalUd}>kcal</span></p>
           <MacroSplitBar protein={a.proteinG} carbs={a.carbohydratesG} fat={a.fatG} />
           {Boolean(a.fiberG || a.sugarG || a.sodiumMg) && (
             <dl className={styles.extras} aria-label={t("resultado.info_extra")}>
@@ -133,7 +134,7 @@ export default function PantallaResultado({ analisis: a, datosImagen, onReanaliz
         <section className={styles.seccion} aria-labelledby="res-alimentos">
           <h3 id="res-alimentos" className={styles.h3}>{t("resultado.detectados")}</h3>
           {alimentos.length > 0 ? (
-            <ul className={styles.lista}>
+            <ul className={`${styles.lista} nai-escalonada`}>
               {alimentos.map((f, i) => (
                 <li key={i}>
                   <button type="button" className={styles.fila} onClick={() => abrirEditor(i)}

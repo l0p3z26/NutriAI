@@ -156,9 +156,9 @@ export default function PantallaCrear({ perfil, onGuardarComida }) {
   if (vista === "detalle" && seleccionada) {
     const a = seleccionada;
     return (
-      <div className={styles.pagina}>
+      <div className={styles.pagina} key={vista}>
         <TopBar title={t("crear.opciones_titulo")} onBack={() => { setSeleccionada(null); setVista("opciones"); }} />
-        <div className={styles.contenido}>
+        <div className={`${styles.contenido} nai-entra`}>
           <header className={styles.cabecera}>
             <h2 className={styles.nombre}>{a.mealName}</h2>
             <ConfidenceBadge level={a.confidence} />
@@ -187,7 +187,7 @@ export default function PantallaCrear({ perfil, onGuardarComida }) {
           {a.steps?.length > 0 && (
             <section aria-labelledby="rec-pasos">
               <h3 id="rec-pasos" className={styles.h3}>{t("crear.pasos")}</h3>
-              <ol className={styles.pasos}>
+              <ol className={`${styles.pasos} nai-escalonada`}>
                 {a.steps.map((paso, i) => <li key={i} className={styles.paso}><span className={styles.num} aria-hidden="true">{i + 1}</span><span>{paso}</span></li>)}
               </ol>
             </section>
@@ -210,10 +210,10 @@ export default function PantallaCrear({ perfil, onGuardarComida }) {
   // ── Vista 2: OPCIONES (varias ideas) ──
   if (vista === "opciones") {
     return (
-      <div className={styles.pagina}>
+      <div className={styles.pagina} key={vista}>
         <TopBar title={t("crear.opciones_titulo")} subtitle={t("recetas.opciones_sub")} onBack={() => setVista("form")} />
-        <div className={styles.contenido}>
-          <ul className={styles.ideas}>
+        <div className={`${styles.contenido} nai-entra`}>
+          <ul className={`${styles.ideas} nai-escalonada`}>
             {opciones.map((s) => (
               <li key={s.id}>
                 <Card onClick={() => abrirDetalle(s)} className={styles.idea}>
@@ -238,9 +238,9 @@ export default function PantallaCrear({ perfil, onGuardarComida }) {
 
   // ── Vista 1: FORMULARIO ──
   return (
-    <div className={styles.pagina}>
+    <div className={styles.pagina} key={vista}>
       <TopBar title={t("nav.recetas")} subtitle={t("crear.sub")} />
-      <div className={styles.contenido}>
+      <div className={`${styles.contenido} nai-entra`}>
         <SegmentedControl label={t("recetas.modo")} value={modo} onChange={(m) => { setModo(m); setError(null); }}
           options={[{ value: "pref", label: t("recetas.modo_pref") }, { value: "despensa", label: t("recetas.modo_despensa") }]} />
 

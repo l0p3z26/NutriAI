@@ -195,9 +195,9 @@ export default function PantallaPerfil({ existente, onGuardar, onVolver }) {
       <TopBar title={actual.titulo} subtitle={t("perfil.paso", { n: paso + 1, total: pasos.length })} onBack={atras} />
       <div className={styles.progreso} role="progressbar" aria-label={t("perfil.progreso")} aria-valuemin={0} aria-valuemax={pasos.length} aria-valuenow={paso + 1}
         aria-valuetext={t("perfil.paso", { n: paso + 1, total: pasos.length })}>
-        <span style={{ width: `${progreso}%` }} />
+        <span style={{ transform: `translateX(${progreso - 100}%)` }} />
       </div>
-      <div className={styles.contenido} key={paso}>
+      <div className={`${styles.contenido} nai-entra`} key={paso}>
         <p className={styles.desc}>{actual.desc}</p>
         {actual.contenido}
         <div className={espacioActionBar} />

@@ -82,9 +82,9 @@ export default function PantallaCuenta({ perfil, objetivos, onEditar, onVolver, 
   // ── SUB-PANTALLA: COPIA DE SEGURIDAD ─────────────────────────────────────
   if (vista === "backup") {
     return (
-      <div className={styles.pagina}>
+      <div className={styles.pagina} key={vista}>
         <TopBar title={t("cuenta.backup")} subtitle={t("cuenta.backup_sub")} onBack={() => { setVista("perfil"); setMsg(null); }} />
-        <div className={styles.contenido}>
+        <div className={`${styles.contenido} nai-entra`}>
           <p className={styles.texto}>{t("cuenta.backup_desc")}</p>
           <div aria-live="polite">
             {msg && <Banner tone={msg.tipo === "ok" ? "success" : "danger"} onDismiss={() => setMsg(null)}>{msg.texto}</Banner>}
@@ -140,9 +140,9 @@ export default function PantallaCuenta({ perfil, objetivos, onEditar, onVolver, 
   const r = (n) => Math.round(Number(n) || 0);
 
   return (
-    <div className={styles.pagina}>
+    <div className={styles.pagina} key={vista}>
       <TopBar title={t("nav.perfil")} onBack={onVolver} />
-      <div className={styles.contenido}>
+      <div className={`${styles.contenido} nai-entra`}>
         <Card padding="lg" className={styles.objetivo}>
           <span className={styles.objetivoTitulo}>{t("perfil.objetivo_diario")}</span>
           <p className={styles.kcal}><span className={styles.kcalNum}>{nf.format(r(objetivos?.caloriesKcal))}</span> <span className={styles.kcalUd}>{t("cuenta.kcal_dia")}</span></p>
