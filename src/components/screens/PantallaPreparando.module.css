@@ -3,7 +3,7 @@
 .icono { position: relative; display: flex; align-items: center; justify-content: center; width: 96px; height: 96px; border-radius: var(--radius-full); background: var(--surface-2); color: var(--text-primary); margin-bottom: var(--space-2); transition: background-color var(--dur-base) var(--ease), color var(--dur-base) var(--ease); }
 .icono svg { width: 40px; height: 40px; stroke-width: 1.75; }
 .iconoFin { animation: pop var(--dur-enter) var(--ease-emph) both; }
-.icono.listo { background: var(--accent-soft); color: var(--accent); }
+.icono.listo { background: var(--accent-soft); color: var(--accent-text); }
 .icono.error { color: var(--warning); }
 .anillo { position: absolute; inset: 0; border-radius: inherit; border: 3px solid var(--accent-border); border-top-color: var(--accent); animation: giro var(--dur-spin) linear infinite; }
 @keyframes giro { to { transform: rotate(360deg); } }

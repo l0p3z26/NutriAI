@@ -37,3 +37,5 @@
 .icon { display: inline-flex; }
 .icon svg { width: var(--icon-sm); height: var(--icon-sm); }
 .label { overflow-wrap: anywhere; text-align: center; }
+
+.label { white-space: nowrap; }

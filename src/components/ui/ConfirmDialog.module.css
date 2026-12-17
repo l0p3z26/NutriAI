@@ -20,7 +20,7 @@
   display: inline-flex; align-items: center; justify-content: center;
   width: 48px; height: 48px; margin-bottom: var(--space-4);
   border-radius: var(--radius-full);
-  background: var(--accent-soft); color: var(--accent);
+  background: var(--accent-soft); color: var(--accent-text);
 }
 .iconDanger { background: var(--danger-soft); color: var(--danger); }
 .icon svg { width: var(--icon-lg); height: var(--icon-lg); }

@@ -6,6 +6,6 @@
   white-space: nowrap;
 }
 .badge svg { width: 14px; height: 14px; }
-.high { background: var(--accent-soft); color: var(--accent); }
+.high { background: var(--accent-soft); color: var(--accent-text); }
 .medium { background: var(--warning-soft); color: var(--warning); }
 .low { background: var(--danger-soft); color: var(--danger); }

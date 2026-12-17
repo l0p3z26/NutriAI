@@ -26,7 +26,7 @@ export default function ComidaFila({ comida: m, onClick, nueva = false, vuelo = 
 
   return (
     <button type="button" className={[styles.fila, nueva && "nai-destacada"].filter(Boolean).join(" ")} onClick={onClick}>
-      <FoodImage ref={foto} src={m.foto || undefined} size={44} rounded="md" icon={<MealTypeIcon type={m.mealType} />} />
+      <FoodImage ref={foto} src={m.foto || undefined} size={68} rounded="lg" icon={<MealTypeIcon type={m.mealType} />} />
       <span className={styles.filaTextos}>
         <span className={styles.filaArriba}>
           <span className={styles.nombre}>{m.mealName}</span>

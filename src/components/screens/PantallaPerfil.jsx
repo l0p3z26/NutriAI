@@ -8,6 +8,7 @@ import { AlertCircle, Info } from "lucide-react";
 import { useT } from "../../lib/i18n.jsx";
 import { edadDesdeFecha } from "../../lib/nutrition.js";
 import TopBar from "../ui/TopBar.jsx";
+import BotonTema from "../ui/BotonTema.jsx";
 import Button from "../ui/Button.jsx";
 import NumberField from "../ui/NumberField.jsx";
 import TextField from "../ui/TextField.jsx";
@@ -192,7 +193,7 @@ export default function PantallaPerfil({ existente, onGuardar, onVolver }) {
 
   return (
     <div className={styles.pagina}>
-      <TopBar title={actual.titulo} subtitle={t("perfil.paso", { n: paso + 1, total: pasos.length })} onBack={atras} />
+      <TopBar title={actual.titulo} subtitle={t("perfil.paso", { n: paso + 1, total: pasos.length })} onBack={atras} actions={<BotonTema />} />
       <div className={styles.progreso} role="progressbar" aria-label={t("perfil.progreso")} aria-valuemin={0} aria-valuemax={pasos.length} aria-valuenow={paso + 1}
         aria-valuetext={t("perfil.paso", { n: paso + 1, total: pasos.length })}>
         <span style={{ transform: `translateX(${progreso - 100}%)` }} />

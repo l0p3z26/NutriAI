@@ -23,6 +23,9 @@ const URL_APP = process.argv[2] || "http://localhost:5175/";
 const SALIDA = path.resolve(process.argv[3] || "docs/despues");
 const PUERTO = 9333;
 const ANCHO = 360, ALTO = 800;
+const TEMA = process.env.TEMA || "";
+const CSS_EXTRA = process.env.CSS_EXTRA || "";   // CSS que se añade a la página (para probar colores)
+const SOLO = (process.env.SOLO || "").split(",").filter(Boolean);   // si se indica, solo estas capturas (por nombre)   // "light" | "dark" | "system" (vacío = el de por defecto)
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(SALIDA, { recursive: true });
@@ -97,6 +100,7 @@ function almacenamiento(variante) {
 
 // ── Script que se inyecta en la página antes que la app ───────────────────────
 const PRELOAD = `(() => {
+  if (${JSON.stringify(CSS_EXTRA)}) document.addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = ${JSON.stringify(CSS_EXTRA)}; document.head.appendChild(s); });
   const realFetch = window.fetch.bind(window);
   window.__fake = { delay: 400, meal: "high", fail: null };
   const MEAL = (conf) => ({
@@ -227,6 +231,7 @@ async function metricas(alto) {
 
 const hechas = [];
 async function captura(nombre, { completa = false } = {}) {
+  if (SOLO.length && !SOLO.includes(nombre)) return;
   await ev("document.fonts.ready.then(() => true)");
   await dormir(250);
   let alto = ALTO;
@@ -254,7 +259,7 @@ async function cargar() {
   await dormir(600);
 }
 async function sembrar(variante) {
-  await ev(`localStorage.clear(); const d = ${JSON.stringify(almacenamiento(variante))}; for (const [k, v] of Object.entries(d)) localStorage.setItem(k, JSON.stringify(v)); true`);
+  await ev(`localStorage.clear(); const d = ${JSON.stringify(almacenamiento(variante))}; for (const [k, v] of Object.entries(d)) localStorage.setItem(k, JSON.stringify(v)); ${TEMA ? `localStorage.setItem('nai:tema', '${TEMA}');` : ''} true`);
   await cargar();
 }
 
@@ -270,7 +275,7 @@ try {
 
   // 1. Alta desde cero
   await cargar();
-  await ev("localStorage.clear(); true");
+  await ev(`localStorage.clear(); ${TEMA ? `localStorage.setItem('nai:tema', '${TEMA}');` : ''} true`);
   await cargar();
   await captura("01-bienvenida");
   await pulsar("Elige tu idioma: Español", 600);

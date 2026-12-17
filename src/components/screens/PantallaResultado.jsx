@@ -129,7 +129,7 @@ export default function PantallaResultado({ analisis: a, datosImagen, onReanaliz
 
       <div className={`${styles.contenido} nai-entra`}>
         <header className={styles.cabecera}>
-          {foto && <FoodImage ref={fotoRef} src={foto} alt={a.mealName} ratio="16 / 9" />}
+          {foto && <FoodImage ref={fotoRef} src={foto} alt={a.mealName} ratio="4 / 3" rounded="xl" />}
           <div className={styles.nombreFila}>
             <h2 className={styles.nombre}>{a.mealName}</h2>
             <ConfidenceBadge level={a.confidence} />

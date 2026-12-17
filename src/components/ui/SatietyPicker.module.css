@@ -11,4 +11,4 @@
 }
 .opt:active { transform: scale(var(--scale-press)); }
 .opt:hover { color: var(--text-primary); }
-.on { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+.on { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); }

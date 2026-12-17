@@ -3,6 +3,9 @@ import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import { IdiomaProvider } from "./lib/i18n.jsx";
+import { iniciarTema } from "./lib/tema.js";
+import "@fontsource-variable/fraunces/wght.css";
+import "@fontsource-variable/figtree/index.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/motion.css";
@@ -11,6 +14,8 @@ import "./index.css";
 // Catálogo de componentes (solo en desarrollo): #componentes o #boceto-hoy
 const Catalogo = import.meta.env.DEV && /^#(componentes|boceto)/.test(location.hash)
   ? lazy(() => import("./dev/Catalogo.jsx")) : null;
+
+iniciarTema();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

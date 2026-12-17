@@ -17,3 +17,12 @@
 .compact .track { height: 6px; }
 .compact { gap: var(--space-1); }
 @keyframes aparece { from { opacity: 0; transform: translateY(calc(var(--shift-sm) * -1)); } }
+
+/* Tarjeta pequeña: nombre arriba, cifra debajo y barra fina (Hoy en 3 columnas) */
+.stacked .head { flex-direction: column; align-items: flex-start; gap: 2px; }
+.stacked .values { font-size: var(--type-label-size); white-space: nowrap; }
+.stacked .target { font-size: var(--type-caption-size); }
+.stacked .detail { font-size: var(--type-caption-size); }
+.exceso { margin-left: var(--space-1); font-weight: var(--weight-bold); color: var(--warning); }
+.soloLector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.stacked .values { white-space: normal; }

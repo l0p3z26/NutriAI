@@ -4,10 +4,12 @@
   background: var(--surface-1);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   color: inherit;
   text-align: left;
 }
 .p-none { padding: 0; }
+.p-sm { padding: var(--space-3); }
 .p-md { padding: var(--space-4); }
 .p-lg { padding: var(--space-5); }
 .raised { background: var(--surface-2); }

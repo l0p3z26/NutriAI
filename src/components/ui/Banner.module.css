@@ -23,4 +23,4 @@
 .danger { background: var(--danger-soft); border-color: var(--danger-border); }
 .danger .icon, .danger .title { color: var(--danger); }
 .success { background: var(--accent-soft); border-color: var(--accent-border); }
-.success .icon, .success .title { color: var(--accent); }
+.success .icon, .success .title { color: var(--accent-text); }

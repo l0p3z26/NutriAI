@@ -8,6 +8,7 @@ import Button from "../ui/Button.jsx";
 import Contador from "../ui/Contador.jsx";
 import Card from "../ui/Card.jsx";
 import BottomSheet from "../ui/BottomSheet.jsx";
+import SelectorTema from "../ui/SelectorTema.jsx";
 import ConfidenceBadge from "../ui/ConfidenceBadge.jsx";
 import MacroSplitBar from "../ui/MacroSplitBar.jsx";
 import styles from "./PantallaBienvenida.module.css";
@@ -31,6 +32,8 @@ export default function PantallaBienvenida({ onEmpezar }) {
           {idiomaActual}
         </Button>
       </div>
+
+      <div className={styles.tema}><SelectorTema /></div>
 
       <main className={`${styles.centro} nai-escalonada`}>
         <h1 className={styles.titulo}>{t("bienvenida.titulo")}</h1>

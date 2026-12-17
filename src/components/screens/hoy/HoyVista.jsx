@@ -10,6 +10,7 @@ import { Bell, CircleUser, Info, MoreVertical, RotateCcw, Camera, Inbox, Repeat 
 import { useT, useIdioma } from "../../../lib/i18n.jsx";
 import { calcConsumido } from "../../../lib/nutrition.js";
 import TopBar from "../../ui/TopBar.jsx";
+import BotonTema from "../../ui/BotonTema.jsx";
 import IconButton from "../../ui/IconButton.jsx";
 import Card from "../../ui/Card.jsx";
 import ProgressRing from "../../ui/ProgressRing.jsx";
@@ -66,6 +67,7 @@ export default function HoyVista({
         title={t("nav.hoy")}
         subtitle={new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}
         actions={<>
+          <BotonTema />
           <IconButton icon={<Bell />} label={coachNoLeido ? t("hoy.avisos_nuevos") : t("hoy.avisos")} badge={coachNoLeido} onClick={onAvisos} />
           <IconButton icon={<CircleUser />} label={t("hoy.perfil_ajustes")} onClick={onPerfil} />
         </>}
@@ -73,31 +75,39 @@ export default function HoyVista({
 
       <div className={[styles.layout, !nuevaId && "nai-entra"].filter(Boolean).join(" ")}>
         <div className={[styles.resumen, !nuevaId && "nai-escalonada"].filter(Boolean).join(" ")}>
-          <Card padding="lg" className={styles.anilloCard}>
+          <Card padding="lg" className={styles.hero}>
             <IconButton icon={<Info />} label={t("hoy.sobre_estimacion")} onClick={() => setInfo(true)} className={styles.info} />
-            <ProgressRing value={consumido} max={objetivo} size={208} stroke={16} from={antesKcal}
-              label={t("hoy.anillo", { a: nf.format(consumido), b: nf.format(objetivo) })}>
-              <span className={[styles.cifra, pasado && styles.cifraPasada].filter(Boolean).join(" ")}>
-                {pasado
-                  ? <>+<Contador valor={-restante} desde={Math.max(0, -restanteAntes)} formato={nf.format} /></>
-                  : <Contador valor={restante} desde={Math.max(0, restanteAntes)} formato={nf.format} />}
-              </span>
-              <span className={styles.cifraLabel}>{pasado ? t("hoy.por_encima") : t("hoy.restantes")}</span>
-            </ProgressRing>
-            <p className={styles.consumido}>{t("hoy.consumido_de", { a: nf.format(consumido), b: nf.format(objetivo) })}</p>
+            <div className={styles.heroFila}>
+              <div className={styles.heroTextos}>
+                <span className={[styles.cifra, pasado && styles.cifraPasada].filter(Boolean).join(" ")}>
+                  {pasado
+                    ? <>+<Contador valor={-restante} desde={Math.max(0, -restanteAntes)} formato={nf.format} /></>
+                    : <Contador valor={restante} desde={Math.max(0, restanteAntes)} formato={nf.format} />}
+                </span>
+                <span className={styles.cifraLabel}>{pasado ? t("hoy.por_encima") : t("hoy.restantes")}</span>
+                <p className={styles.consumido}>{t("hoy.consumido_de", { a: nf.format(consumido), b: nf.format(objetivo) })}</p>
+              </div>
+              <ProgressRing value={consumido} max={objetivo} size={112} stroke={11} from={antesKcal}
+                label={t("hoy.anillo", { a: nf.format(consumido), b: nf.format(objetivo) })}>
+                <span className={styles.pct}>{Math.round(objetivo > 0 ? (consumido / objetivo) * 100 : 0)}%</span>
+                <span className={styles.pctLabel}>{t("hoy.del_dia")}</span>
+              </ProgressRing>
+            </div>
             {pasado && <p className={styles.superado}>{t("hoy.superado")}</p>}
           </Card>
 
-          <Card className={styles.macros}>
+          <div className={styles.macros3}>
             {[
               ["protein", "macro.proteina", con.proteinG, objetivos.proteinG, antes?.proteinG],
               ["carbs", "macro.carbos", con.carbohydratesG, objetivos.carbohydratesG, antes?.carbohydratesG],
               ["fat", "macro.grasa", con.fatG, objetivos.fatG, antes?.fatG],
             ].map(([m, clave, v, obj, previo]) => (
-              <MacroBar key={m} compact macro={m} label={t(clave)} value={v} target={obj} from={previo ?? 0}
-                detail={r(v) > r(obj) ? t("hoy.g_por_encima", { n: r(v) - r(obj) }) : null} />
+              <Card key={m} padding="sm" className={styles.macroCard}>
+                <MacroBar compact stacked macro={m} label={t(clave)} value={v} target={obj} from={previo ?? 0}
+                  detail={r(v) > r(obj) ? t("hoy.g_por_encima", { n: r(v) - r(obj) }) : null} />
+              </Card>
             ))}
-          </Card>
+          </div>
 
           {objetivos.lowWarn && <Banner tone="warning">{t("inicio.low_warn")}</Banner>}
         </div>

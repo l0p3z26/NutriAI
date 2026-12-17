@@ -20,13 +20,13 @@
 .saliendo { pointer-events: none; animation: out var(--dur-exit) var(--ease-in) both; }
 .icon { animation: iconIn var(--dur-enter) var(--ease-emph) both; animation-delay: var(--dur-fast); }
 .icon { width: var(--icon-md); height: var(--icon-md); flex-shrink: 0; color: var(--text-secondary); }
-.success .icon { color: var(--accent); }
+.success .icon { color: var(--accent-text); }
 .error .icon { color: var(--danger); }
 .message { flex: 1; min-width: 0; padding-block: var(--space-2); font-size: var(--type-label-size); line-height: var(--type-label-line); color: var(--text-primary); }
 .action {
   flex-shrink: 0; min-height: var(--touch); padding: 0 var(--space-3);
   border: 0; border-radius: var(--radius-sm);
-  background: transparent; color: var(--accent);
+  background: transparent; color: var(--accent-text);
   font-size: var(--type-label-size); font-weight: var(--weight-bold);
 }
 .action:hover { background: var(--accent-soft); }

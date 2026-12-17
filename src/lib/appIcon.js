@@ -2,7 +2,7 @@
 // ICONO DEL LANZADOR (solo Android)
 // ═══════════════════════════════════════════════════════
 // Cambia el icono de la app entre los alias declarados en AndroidManifest
-// (IconDefault, IconLeaf) mediante el plugin nativo AppIconPlugin.java.
+// (IconDefault, IconClassic, IconLeaf) mediante el plugin nativo AppIconPlugin.java.
 // El cambio es por dispositivo: solo afecta al móvil del usuario que elige.
 // En web/Electron no hay icono de lanzador, así que el selector no se muestra.
 import { registerPlugin, Capacitor } from "@capacitor/core";
@@ -12,7 +12,8 @@ const AppIcon = registerPlugin("AppIcon");
 
 // id → debe coincidir con el android:name del <activity-alias> del manifest.
 export const ICONOS = [
-  { id: "IconDefault", nombre: "Clásico", preview: "icon-preview-default.png" },
+  { id: "IconDefault", nombre: "Plato",   preview: "icon-preview-default.png" },
+  { id: "IconClassic", nombre: "Clásico", preview: "icon-preview-classic.png" },
   { id: "IconLeaf",    nombre: "Hoja",    preview: "icon-preview-leaf.png" },
 ];
 

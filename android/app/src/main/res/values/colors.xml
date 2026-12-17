@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Fondo del splash de arranque en frío. Debe coincidir con T.bg del
-         frontend (#06080F) para que no haya salto de color hasta la app. -->
-    <color name="splashBackground">#06080F</color>
+    <!-- Fondo del splash de arranque en frío: el de la app en claro. Debe coincidir con el fondo
+         de la app (#F4F6F8) para que no haya salto de color hasta la app. En oscuro: values-night. -->
+    <color name="splashBackground">#F4F6F8</color>
 </resources>

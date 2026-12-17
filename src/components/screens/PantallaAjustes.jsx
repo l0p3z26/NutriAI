@@ -22,6 +22,7 @@ import Banner from "../ui/Banner.jsx";
 import Switch from "../ui/Switch.jsx";
 import Disclosure from "../ui/Disclosure.jsx";
 import ListRow, { ListGroup } from "../ui/ListRow.jsx";
+import SelectorTema from "../ui/SelectorTema.jsx";
 import styles from "./PantallaAjustes.module.css";
 
 export const VERSION_APP = "1.5.2";
@@ -343,6 +344,10 @@ export default function PantallaAjustes({ onVolver, onConexion }) {
     <div className={styles.pagina} key={vista}>
       <TopBar title={t("ajustes.titulo")} onBack={volver} />
       <div className={`${styles.contenido} nai-entra`}>
+        <ListGroup title={t("ajustes.apariencia")}>
+          <div className={styles.tema}><SelectorTema iconos={false} /></div>
+        </ListGroup>
+
         <ListGroup title={t("ajustes.config")}>
           {onConexion && <ListRow icon={<KeyRound />} title={t("ajustes.ia")} subtitle={t("ajustes.ia.sub")} chevron onClick={onConexion} />}
           <ListRow icon={<Globe />} title={t("ajustes.idioma")} subtitle={IDIOMAS.find((i) => i.code === idioma)?.nombre || t("ajustes.idioma.sub")} chevron onClick={() => setVista("idioma")} />

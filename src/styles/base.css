@@ -108,7 +108,7 @@ button { cursor: pointer; }
 .nai-actualizar { position: sticky; top: 0; z-index: 300; display: flex; align-items: center; gap: var(--space-3); padding: calc(var(--space-2) + var(--safe-top)) var(--space-2) var(--space-2) var(--space-4); background: var(--accent); color: var(--on-accent); }
 .nai-actualizar-textos { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: var(--type-label-size); line-height: var(--type-label-line); }
 .nai-actualizar-textos span { font-size: var(--type-caption-size); line-height: var(--type-caption-line); }
-.nai-actualizar-boton { flex-shrink: 0; min-height: var(--touch); padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--radius-md); background: var(--on-accent); color: var(--accent); font: inherit; font-weight: var(--weight-bold); }
+.nai-actualizar-boton { flex-shrink: 0; min-height: var(--touch); padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--radius-md); background: var(--on-accent); color: var(--accent-text); font: inherit; font-weight: var(--weight-bold); }
 .nai-actualizar-cerrar { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: var(--touch); height: var(--touch); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--on-accent); }
 .nai-actualizar-cerrar svg { width: 20px; height: 20px; }
 .nai-actualizar button:focus-visible { outline-color: var(--on-accent); }

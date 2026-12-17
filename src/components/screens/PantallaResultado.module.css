@@ -36,3 +36,10 @@
 .editor { display: flex; flex-direction: column; gap: var(--space-4); }
 .eliminar { color: var(--danger); }
 .eliminar:hover:not(:disabled) { background: var(--danger-soft); }
+
+/* ── Mesa ─────────────────────────────────────────────── */
+.totales { border-radius: var(--radius-xl); }
+.kcalNum { font-size: 4rem; line-height: 1; font-weight: var(--weight-bold); letter-spacing: -0.03em; }
+.lista { background: transparent; border: 0; border-radius: 0; overflow: visible; display: flex; flex-direction: column; gap: var(--space-2); }
+.lista > li + li { border-top: 0; }
+.fila { background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }

@@ -1,64 +1,73 @@
 /* ═══════════════════════════════════════════════════════
-   TOKENS DE DISEÑO
+   TOKENS DE DISEÑO · propuesta «Mesa» (claro + oscuro)
    ═══════════════════════════════════════════════════════
    Única fuente de colores, tipografía, espacios, radios, sombras y movimiento.
    Ningún componente nuevo usa valores sueltos: siempre var(--…).
+   El tema (claro u oscuro) lo pone lib/tema.js en <html data-theme="…">.
 
-   Contraste (WCAG 2.1, calculado):
-   - text-primary  #EDF2FA: 17,8 bg · 16,5 s1 · 15,1 s2 · 13,5 s3
-   - text-secondary #A7B4CA: 9,6 bg · 8,9 s1 · 8,1 s2 · 7,2 s3
-   - text-tertiary #8C9AB4: 7,1 bg · 6,5 s1 · 6,0 s2 · 5,3 s3   (AA ≥ 4,5)
-   - accent 12,3 · protein 8,6 · carbs 7,2 · fat 13,9 · danger 7,3 · warning 11,5 (sobre bg)
-   - on-accent sobre accent: 12,3
-   - border-strong #5C6E91: 3,9 bg · 3,6 s1 · 3,3 s2 (≥ 3 para controles; no usar sobre s3) */
+   Contraste calculado (WCAG 2.1, AA ≥ 4,5 texto · ≥ 3 controles):
+   Oscuro (grafito frío): texto 17 · secundario 8 · terciario 4,5 (s3) · accent-text 6,1 ·
+     proteína 6,2 · hidratos 7,5 · grasa 7,6 · on-accent sobre accent 4,9.
+   Claro (gris frío): texto 15,5 · secundario 5,9 · terciario ≥ 4,5 · accent-text 6,0 ·
+     on-accent sobre accent 4,9.
+   Acento: verde en claro (del icono) y azul en oscuro. */
 
 :root {
-  /* ── Color ─────────────────────────────────────────── */
-  --bg: #06080F;
-  --surface-1: #0D1320;
-  --surface-2: #141C2D;
-  --surface-3: #1C2639;
-  --border-subtle: #1E293D;
-  --border-strong: #5C6E91;
+  /* ── Color · CLARO (por defecto) ───────────────────── */
+  --bg: #F4F6F8;
+  --surface-1: #FFFFFF;
+  --surface-2: #ECEFF3;
+  --surface-3: #E3E7ED;
+  --border-subtle: #DDE2E8;
+  --border-strong: #66717F;
 
-  --text-primary: #EDF2FA;
-  --text-secondary: #A7B4CA;
-  --text-tertiary: #8C9AB4;
+  --text-primary: #11151B;
+  --text-secondary: #4A5361;
+  --text-tertiary: #5B6573;
 
-  --accent: #1BE5B0;
-  --on-accent: #06080F;
-  --accent-soft: rgb(27 229 176 / 0.12);
-  --accent-border: rgb(27 229 176 / 0.32);
-  --accent-pressed: #15C99A;
+  --accent: #1E7F5C;            /* relleno: botones, pestaña activa, interruptores (verde del icono) */
+  --accent-text: #19704F;       /* texto y iconos de acento (contraste ≥ 4,5) */
+  --on-accent: #FFFFFF;
+  --accent-soft: rgb(30 127 92 / 0.10);
+  --accent-border: rgb(30 127 92 / 0.36);
+  --accent-pressed: #19704F;
 
-  --protein: #FF8A4C;
-  --protein-soft: rgb(255 138 76 / 0.12);
-  --carbs: #9D8DF8;
-  --carbs-soft: rgb(157 141 248 / 0.12);
-  --fat: #FFD166;
-  --fat-soft: rgb(255 209 102 / 0.12);
+  --protein: #0B6F99;
+  --protein-soft: rgb(11 111 153 / 0.10);
+  --carbs: #8A5800;
+  --carbs-soft: rgb(138 88 0 / 0.11);
+  --fat: #356E1D;
+  --fat-soft: rgb(53 110 29 / 0.10);
 
-  --danger: #FF6B81;
-  --danger-soft: rgb(255 107 129 / 0.12);
-  --danger-border: rgb(255 107 129 / 0.36);
-  --on-danger: #06080F;
-  --warning: #FFB703;
-  --warning-soft: rgb(255 183 3 / 0.12);
-  --warning-border: rgb(255 183 3 / 0.36);
+  --danger: #B3261E;
+  --danger-soft: rgb(179 38 30 / 0.09);
+  --danger-border: rgb(179 38 30 / 0.34);
+  --on-danger: #FFFFFF;
+  --warning: #8F5400;
+  --warning-soft: rgb(143 84 0 / 0.11);
+  --warning-border: rgb(143 84 0 / 0.34);
 
-  --scrim: rgb(3 5 10 / 0.72);
-  --nav-bg: rgb(13 19 32 / 0.92);  /* --surface-1 translúcido para la barra inferior */
-  --track: #1E293D;              /* fondo de barras y anillos */
-  --focus-ring: #1BE5B0;
+  --scrim: rgb(14 17 22 / 0.45);
+  --nav-bg: rgb(255 255 255 / 0.94);
+  --track: #E1E5EB;
+  --focus-ring: #19704F;
+  --splash-bg: var(--bg);
+  --splash-fg: var(--text-primary);
+
+  --shadow-sheet: 0 -8px 32px rgb(14 17 22 / 0.16);
+  --shadow-menu: 0 12px 32px rgb(14 17 22 / 0.20);
+  --shadow-fab: 0 8px 22px rgb(30 127 92 / 0.34), 0 2px 8px rgb(14 17 22 / 0.18);
+  --shadow-card: 0 2px 10px rgb(14 17 22 / 0.07);
+  color-scheme: light;
 
   /* ── Tipografía ────────────────────────────────────── */
-  --font-display: "Sora", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-body: "Figtree Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* tamaño / interlineado (rem; 1rem = 16px y crece con la letra del sistema) */
-  --type-display-size: 3rem;        --type-display-line: 3.25rem;     /* 48/52 Sora 800 */
-  --type-title-1-size: 1.625rem;    --type-title-1-line: 2rem;        /* 26/32 Sora 700 */
-  --type-title-2-size: 1.1875rem;   --type-title-2-line: 1.625rem;    /* 19/26 Sora 700 */
+  --type-display-size: 3rem;        --type-display-line: 3.25rem;     /* 48/52 Fraunces 700 */
+  --type-title-1-size: 1.625rem;    --type-title-1-line: 2rem;        /* 26/32 Fraunces 700 */
+  --type-title-2-size: 1.1875rem;   --type-title-2-line: 1.625rem;    /* 19/26 Fraunces 700 */
   --type-body-size: 1rem;           --type-body-line: 1.5rem;         /* 16/24 */
   --type-label-size: 0.875rem;      --type-label-line: 1.25rem;       /* 14/20 600 */
   --type-caption-size: 0.75rem;     --type-caption-line: 1rem;        /* 12/16 500 (mínimo) */
@@ -87,17 +96,13 @@
   --radius-xl: 24px;
   --radius-full: 999px;
 
-  /* ── Sombras (solo hojas, menús y botón flotante) ──── */
-  --shadow-sheet: 0 -8px 32px rgb(0 0 0 / 0.5);
-  --shadow-menu: 0 12px 32px rgb(0 0 0 / 0.55);
-  --shadow-fab: 0 8px 24px rgb(27 229 176 / 0.28), 0 2px 8px rgb(0 0 0 / 0.5);
-
   /* ── Tamaños ───────────────────────────────────────── */
   --touch: 48px;            /* zona táctil mínima */
   --control-md: 48px;
   --control-lg: 56px;
   --topbar-h: 56px;
-  --bottomnav-h: 64px;
+  --bottomnav-h: 84px;   /* barra flotante: 64 de alto + 12 de separación + holgura */
+  --nav-item-h: 64px;
   --icon-sm: 16px;
   --icon-md: 20px;
   --icon-lg: 24px;
@@ -141,6 +146,53 @@
   --z-sheet: 400;
   --z-dialog: 500;
   --z-toast: 600;
+}
+
+/* ── Color · OSCURO (grafito frío) ───────────────────── */
+:root[data-theme="dark"] {
+  --bg: #0E1116;
+  --surface-1: #171B22;
+  --surface-2: #1F242D;
+  --surface-3: #272D38;
+  --border-subtle: #2A303A;
+  --border-strong: #7A8699;
+
+  --text-primary: #F2F4F8;
+  --text-secondary: #A9B1BE;
+  --text-tertiary: #9099AA;
+
+  --accent: #2F6BDB;
+  --accent-text: #7FAEF5;
+  --on-accent: #FFFFFF;
+  --accent-soft: rgb(127 174 245 / 0.13);
+  --accent-border: rgb(127 174 245 / 0.36);
+  --accent-pressed: #4A82EA;
+
+  --protein: #4FB8E8;
+  --protein-soft: rgb(79 184 232 / 0.13);
+  --carbs: #F2B44A;
+  --carbs-soft: rgb(242 180 74 / 0.13);
+  --fat: #8FD16B;
+  --fat-soft: rgb(143 209 107 / 0.13);
+
+  --danger: #FF7A8C;
+  --danger-soft: rgb(255 122 140 / 0.13);
+  --danger-border: rgb(255 122 140 / 0.38);
+  --on-danger: #0E1116;
+  --warning: #F2B44A;
+  --warning-soft: rgb(242 180 74 / 0.13);
+  --warning-border: rgb(242 180 74 / 0.38);
+
+  --scrim: rgb(4 6 10 / 0.72);
+  --nav-bg: rgb(23 27 34 / 0.94);
+  --track: #2A303A;
+  --focus-ring: #7FAEF5;
+
+  --shadow-sheet: 0 -8px 32px rgb(0 0 0 / 0.5);
+  --shadow-menu: 0 12px 32px rgb(0 0 0 / 0.55);
+  --shadow-fab: 0 8px 24px rgb(47 107 219 / 0.4), 0 2px 8px rgb(0 0 0 / 0.5);
+  --shadow-card: none;
+  color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {

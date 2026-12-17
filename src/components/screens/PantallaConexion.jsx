@@ -8,6 +8,7 @@ import { useState, useEffect } from "react";
 import { KeyRound, ExternalLink, CheckCircle2, Eye, EyeOff, Trash2, LogIn, Copy, ClipboardPaste, SlidersHorizontal } from "lucide-react";
 import { useT } from "../../lib/i18n.jsx";
 import TopBar from "../ui/TopBar.jsx";
+import BotonTema from "../ui/BotonTema.jsx";
 import Button from "../ui/Button.jsx";
 import IconButton from "../ui/IconButton.jsx";
 import Banner from "../ui/Banner.jsx";
@@ -130,7 +131,7 @@ export default function PantallaConexion({ onListo, onVolver, modoAjustes = fals
   return (
     <div className={styles.pagina}>
       <TopBar title={modoAjustes ? t("conexion.titulo_aj") : t("conexion.titulo")}
-        subtitle={modoAjustes ? t("ajustes.ia") : t("conexion.kicker")} onBack={onVolver} />
+        subtitle={modoAjustes ? t("ajustes.ia") : t("conexion.kicker")} onBack={onVolver} actions={<BotonTema />} />
       <div className={`${styles.contenido} nai-entra`}>
         <p className={styles.queEs}>{t("conexion.que_es")}</p>
 

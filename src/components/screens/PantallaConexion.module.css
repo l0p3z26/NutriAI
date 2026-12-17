@@ -16,7 +16,7 @@
 .claveIcono { width: 18px; height: 18px; flex-shrink: 0; color: var(--text-secondary); stroke-width: 1.75; }
 .claveTexto { flex: 1; min-width: 0; font-family: ui-monospace, monospace; font-size: var(--type-label-size); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .estado { flex-shrink: 0; font-size: var(--type-caption-size); line-height: var(--type-caption-line); font-weight: var(--weight-semibold); padding: 2px var(--space-2); border-radius: var(--radius-sm); border: 1px solid currentColor; }
-.activa { color: var(--accent); }
+.activa { color: var(--accent-text); }
 .agotada { color: var(--warning); }
 .invalida { color: var(--danger); }
 .quitar { color: var(--text-secondary); }

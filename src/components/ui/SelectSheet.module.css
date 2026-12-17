@@ -15,5 +15,5 @@
 .texts { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .optLabel { font-weight: var(--weight-medium); overflow-wrap: anywhere; }
 .optDesc { font-size: var(--type-label-size); line-height: var(--type-label-line); color: var(--text-secondary); }
-.check { width: var(--icon-md); height: var(--icon-md); color: var(--accent); flex-shrink: 0; animation: marca var(--dur-enter) var(--ease-emph) both; }
+.check { width: var(--icon-md); height: var(--icon-md); color: var(--accent-text); flex-shrink: 0; animation: marca var(--dur-enter) var(--ease-emph) both; }
 @keyframes marca { from { opacity: 0; transform: scale(var(--scale-in)); } }

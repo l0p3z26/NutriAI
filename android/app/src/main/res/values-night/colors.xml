@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash nativo con el tema oscuro del sistema: fondo de la app en oscuro (fondo #0E1116). -->
+    <color name="splashBackground">#0E1116</color>
+</resources>
