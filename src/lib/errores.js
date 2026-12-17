@@ -14,6 +14,7 @@ export function describirError(e) {
   }
   if (msg && msg === traducir("err.todas_agotadas")) return { tipo: "cuota", titulo: traducir("error.sin_cuota_t"), mensaje: msg };
   if (msg && msg === traducir("err.falta_clave")) return { tipo: "clave", titulo: traducir("error.falta_clave_t"), mensaje: msg };
+  if (msg && msg === traducir("err.tiempo_agotado")) return { tipo: "lento", titulo: traducir("error.lento_t"), mensaje: msg };
   if (/\b503\b|overloaded|unavailable|high demand/i.test(msg)) {
     return { tipo: "saturado", titulo: traducir("error.saturado_t"), mensaje: traducir("err.modelos_saturados") };
   }

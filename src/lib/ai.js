@@ -43,11 +43,24 @@ export function normalizarComida(p, userNote = "", macrosUsuario = null) {
   };
 }
 
-export async function analizarIA(b64, mime, nota, macrosUsuario = null) {
+// `opciones.signal` cancela el análisis (en web/APK se corta la petición; en
+// Electron, que va por IPC, se descarta la respuesta cuando llegue).
+// `opciones.alRelevo` avisa si la IA va lenta y se prueba otro modelo en paralelo.
+export async function analizarIA(b64, mime, nota, macrosUsuario = null, { signal, alRelevo } = {}) {
   const p = usarBridge()
-    ? await window.nutriai.analizarComida({ b64, mime, nota, macrosUsuario })
-    : await geminiWeb.analizarComida({ b64, mime, nota, macrosUsuario });
+    ? await descartarSiCancela(window.nutriai.analizarComida({ b64, mime, nota, macrosUsuario }), signal)
+    : await geminiWeb.analizarComida({ b64, mime, nota, macrosUsuario, signal, alRelevo });
   return normalizarComida(p, nota, macrosUsuario);
+}
+
+function descartarSiCancela(promesa, signal) {
+  if (!signal) return promesa;
+  return new Promise((resolve, reject) => {
+    const alCancelar = () => reject(geminiWeb.errorCancelado());
+    if (signal.aborted) return alCancelar();
+    signal.addEventListener("abort", alCancelar, { once: true });
+    promesa.then(resolve, reject).finally(() => signal.removeEventListener("abort", alCancelar));
+  });
 }
 
 // ── Despensa: sugiere 2-3 recetas a partir de una lista o foto de productos ──

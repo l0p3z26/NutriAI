@@ -9,7 +9,9 @@ import { traducir } from "./i18n.jsx";
 const MAX_LADO = 1024;
 const CALIDAD_JPEG = 0.85;
 
-export function comprimirImagen(file) {
+// `opciones` ({ lado, calidad }) solo la usan las herramientas de medida; la app
+// llama siempre sin ellas (1024 px y 0,85).
+export function comprimirImagen(file, { lado = MAX_LADO, calidad = CALIDAD_JPEG } = {}) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error(traducir("imagen.err_leer")));
@@ -19,13 +21,13 @@ export function comprimirImagen(file) {
       img.onload = () => {
         let { width, height } = img;
 
-        if (width > MAX_LADO || height > MAX_LADO) {
+        if (width > lado || height > lado) {
           if (width >= height) {
-            height = Math.round(height * (MAX_LADO / width));
-            width = MAX_LADO;
+            height = Math.round(height * (lado / width));
+            width = lado;
           } else {
-            width = Math.round(width * (MAX_LADO / height));
-            height = MAX_LADO;
+            width = Math.round(width * (lado / height));
+            height = lado;
           }
         }
 
@@ -35,7 +37,7 @@ export function comprimirImagen(file) {
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, width, height);
 
-        const dataUrl = canvas.toDataURL("image/jpeg", CALIDAD_JPEG);
+        const dataUrl = canvas.toDataURL("image/jpeg", calidad);
         resolve({ dataUrl, base64: dataUrl.split(",")[1], mime: "image/jpeg" });
       };
       img.src = reader.result;

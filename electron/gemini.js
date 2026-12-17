@@ -95,9 +95,16 @@ function getClient() {
   return _client;
 }
 
-async function llamarGeminiJSON({ systemPrompt, parts, schema, maxOutputTokens = 8192 }) {
+// Límite de espera por llamada (fase 6): antes se podía esperar sin fin si
+// Google no contestaba. Mismos valores que TIEMPOS en src/lib/gemini-client.js
+// (aquí no hay relevo de modelo: el escritorio usa un único modelo del .env).
+const LIMITE_MS = { analisis: 90000, recetas: 150000 };
+
+async function llamarGeminiJSON({ systemPrompt, parts, schema, maxOutputTokens = 8192, limite = LIMITE_MS.analisis }) {
   const ai = getClient();
   let response;
+  const ctl = new AbortController();
+  const corte = setTimeout(() => ctl.abort(), limite);
   try {
     response = await ai.models.generateContent({
       model: getModelId(),
@@ -107,6 +114,7 @@ async function llamarGeminiJSON({ systemPrompt, parts, schema, maxOutputTokens =
         responseMimeType: "application/json",
         responseSchema: schema,
         maxOutputTokens,
+        abortSignal: ctl.signal,
         // NB: sin thinkingConfig. Gemini 3.x rechaza desactivar el
         // razonamiento (budget 0) con salida estructurada y gemini-3.8-flash no
         // admite apagarlo. Como ese razonamiento gasta maxOutputTokens, los
@@ -114,9 +122,12 @@ async function llamarGeminiJSON({ systemPrompt, parts, schema, maxOutputTokens =
       },
     });
   } catch (e) {
+    if (ctl.signal.aborted) throw new Error("La IA está tardando demasiado en responder. Inténtalo de nuevo en un momento.");
     const msg = e?.message || String(e) || "Error desconocido al llamar a Gemini.";
     console.error("[NutriAI] Error de la API de Gemini:", msg);
     throw new Error(msg);
+  } finally {
+    clearTimeout(corte);
   }
 
   const texto = response.text;
@@ -194,6 +205,7 @@ Reglas: respeta alergias y preferencias del usuario si se indican. Sé honesto s
     parts,
     schema: PANTRY_SCHEMA,
     maxOutputTokens: 16384,
+    limite: LIMITE_MS.recetas,
   });
 
   return Array.isArray(p.suggestions) ? p.suggestions : [];
@@ -227,5 +239,6 @@ Reglas: respeta estrictamente el tipo de dieta y los ingredientes a evitar. No i
     parts: [{ text: prompt }],
     schema: MEAL_SCHEMA,
     maxOutputTokens: 16384,
+    limite: LIMITE_MS.recetas,
   });
 }

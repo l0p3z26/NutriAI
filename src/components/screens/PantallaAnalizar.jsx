@@ -8,6 +8,7 @@ import { useState, useRef, useEffect } from "react";
 import { Camera, Image as ImageIcon, PenLine, X, Sparkles, SlidersHorizontal } from "lucide-react";
 import { useT } from "../../lib/i18n.jsx";
 import { analizarIA } from "../../lib/ai.js";
+import { esCancelacion } from "../../lib/gemini-client.js";
 import { comprimirImagen } from "../../lib/image.js";
 import { TIPOS_COMIDA } from "../../lib/comidasFijas.js";
 import { describirError } from "../../lib/errores.js";
@@ -39,6 +40,11 @@ export default function PantallaAnalizar({ borrador, onBorrador, onResultado, on
   const [descripcion, setDescripcion] = useState(b.descripcion ?? "");   // modo texto
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState(null);
+  const [relevo, setRelevo] = useState(false);
+  // Cancelar el análisis en curso: se corta la petición (o se descarta la
+  // respuesta en Electron) y se vuelve al formulario con todo como estaba.
+  const cancelarRef = useRef(null);
+  useEffect(() => () => cancelarRef.current?.abort(), []);
   const [caloriasInput, setCaloriasInput] = useState(b.caloriasInput ?? "");
   const [proteinasInput, setProteinasInput] = useState(b.proteinasInput ?? "");
   const [carbosInput, setCarbosInput] = useState(b.carbosInput ?? "");
@@ -82,7 +88,9 @@ export default function PantallaAnalizar({ borrador, onBorrador, onResultado, on
     if (modo === "foto" && !b64) return;
     if (modo === "texto" && !descripcion.trim()) return;
 
-    setCargando(true); setError(null);
+    setCargando(true); setError(null); setRelevo(false);
+    const ctl = new AbortController();
+    cancelarRef.current = ctl;
     try {
       // Construir objeto macros con los campos que el usuario rellenó
       const macrosUsuario = sabeCalorias === true ? {
@@ -129,7 +137,8 @@ export default function PantallaAnalizar({ borrador, onBorrador, onResultado, on
       const mimeActual = modo === "foto" ? mime : null;
       const notaFinal  = modo === "foto" ? nota : descripcion;
 
-      const res = await analizarIA(b64Final, mimeActual, notaFinal, macrosFinal);
+      const res = await analizarIA(b64Final, mimeActual, notaFinal, macrosFinal, { signal: ctl.signal, alRelevo: () => setRelevo(true) });
+      if (ctl.signal.aborted) return;
       res.mealType = tipo;
       if (res.confidence === "low") {
         onClarificacion(res, b64Final, mimeActual, notaFinal, macrosFinal, tipo);
@@ -137,10 +146,12 @@ export default function PantallaAnalizar({ borrador, onBorrador, onResultado, on
         onResultado(res, b64Final, mimeActual, notaFinal, macrosFinal, tipo);
       }
     } catch (e) {
+      if (ctl.signal.aborted || esCancelacion(e)) return;   // cancelado por el usuario: sin error
       console.error("[NutriAI] Error en analizar:", e?.message || String(e), e);
       const d = describirError(e);
       setError({ titulo: d.titulo || t("analizar.err_titulo"), mensaje: d.mensaje || t("analizar.err_generico"), reintentar: true });
     } finally {
+      if (cancelarRef.current === ctl) cancelarRef.current = null;
       setCargando(false);
     }
   };
@@ -239,7 +250,8 @@ export default function PantallaAnalizar({ borrador, onBorrador, onResultado, on
         </ActionBar>
       )}
 
-      {cargando && <AnalizandoOverlay imagen={modo === "foto" ? prevista : null} modo={modo} />}
+      {cargando && <AnalizandoOverlay imagen={modo === "foto" ? prevista : null} modo={modo} relevo={relevo}
+        onCancelar={() => cancelarRef.current?.abort()} />}
     </div>
   );
 }
