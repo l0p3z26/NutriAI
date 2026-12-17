@@ -182,8 +182,8 @@ async function conRotacion(fn, signal) {
 // cancelar desde la interfaz (p. ej. «Cancelar» en el análisis).
 export const TIEMPOS = {
   analisis: { relevo: 6000, limite: 60000 },
-  entrenador: { relevo: 15000, limite: 75000 },
-  recetas: { relevo: 40000, limite: 150000 },
+  entrenador: { relevo: 8000, limite: 60000 },
+  recetas: { relevo: 12000, limite: 90000 },
 };
 
 export function errorCancelado() {
@@ -430,6 +430,7 @@ Reglas: respeta alergias y preferencias del usuario si se indican. No inventes p
     parts,
     schema: RECETAS_SCHEMA,
     maxOutputTokens: 16384,
+    pensar: "bajo",   // razonamiento bajo, como en el análisis de comidas
     tiempos: TIEMPOS.recetas,
   });
 
@@ -462,6 +463,7 @@ Reglas: respeta estrictamente el tipo de dieta y los ingredientes a evitar. Que 
     parts: [{ text: prompt }],
     schema: RECETAS_SCHEMA,
     maxOutputTokens: 16384,
+    pensar: "bajo",   // razonamiento bajo, como en el análisis de comidas
     tiempos: TIEMPOS.recetas,
   });
 
